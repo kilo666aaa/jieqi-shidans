@@ -1,6 +1,7 @@
-/* 节气食单 · 视图：AI 问答
-   聊天记录仅存会话内存（刷新丢失）；已收藏答案持久保存本机
-   状态齐全：未接通/加载中/停止/超时/失败/空回答/手动重试 */
+/* 顺时食 · 视图：AI 问答（禾知版）
+   队友设计：顶部「禾知」WebGL 点阵形象 + 状态联动（思考/回答/完成/失败），对话后收起为条状
+   保留：对话内嵌推荐菜品卡（回答提到→实拍卡，点击跳菜谱详情）
+   聊天记录仅存会话内存（刷新丢失）；已收藏答案持久保存本机 */
 (function () {
   'use strict';
   window.JQ = window.JQ || {};
@@ -36,6 +37,38 @@
     '🙂', '😆', '🤔', '😯', '😴', '😎', '🥳', '👍',
     '🙏', '❤️', '🔥', '🎉', '🍜', '🥣', '🍵', '🍂'];
 
+  /* 从回答文本匹配已收录菜品（名字直接出现即算），最多 max 道 */
+  function matchDishes(text, max) {
+    max = max || 6;
+    if (!text) { return []; }
+    var ids = [];
+    (JQ.DATA.RECIPES || []).forEach(function (r) {
+      if (ids.length >= max) { return; }
+      if (r.name && text.indexOf(r.name) !== -1 && ids.indexOf(r.id) === -1) { ids.push(r.id); }
+    });
+    return ids;
+  }
+
+  /* 推荐菜品卡：实拍图（无则 emoji 兜底），点击跳菜谱详情 */
+  function dishStripHtml(m) {
+    var list = (m.dishes || []).map(function (id) { return JQ.DATA.recipeById(id); })
+      .filter(function (r) { return !!r; });
+    if (!list.length) { return ''; }
+    var cards = list.map(function (r) {
+      var ph = (JQ.PHOTOS && JQ.PHOTOS.items[r.id]) ? JQ.PHOTOS.items[r.id] : null;
+      var visual = ph
+        ? '<img src="' + JQ.esc(ph.localFile) + '" alt="' + JQ.esc(r.name) + '" loading="lazy" decoding="async" data-ask-dish-img="' + JQ.esc(r.id) + '">'
+        : '<span class="ad-emoji" aria-hidden="true">' + JQ.esc(r.emoji || '🥣') + '</span>';
+      return '<a class="ask-dish" href="#/recipe/' + JQ.esc(r.id) + '" aria-label="查看' + JQ.esc(r.name) + '详情">' +
+        '<div class="ad-visual">' + visual + '</div>' +
+        '<div class="ad-name">' + JQ.esc(r.name) + '</div>' +
+        '<div class="ad-go">查看详情 ›</div></a>';
+    }).join('');
+    return '<div class="ask-dish-strip" aria-label="推荐菜品">' +
+      '<div class="ads-title">' + (m.dishMode === 'term' ? '时令菜品 · 点图查看做法' : '回答中提到的菜品 · 点图查看做法') + '</div>' +
+      '<div class="ads-row">' + cards + '</div></div>';
+  }
+
   function msgHtml(m, idx) {
     if (m.role === 'user') {
       return '<div class="msg user">' + JQ.esc(m.text) + '</div>';
@@ -44,6 +77,7 @@
       var label = '<div class="msg-label"><span class="badge badge-green">禾知 · 食养助手</span>' +
         (m.streaming ? '<span class="badge badge-blue">生成中…</span>' : '') + '</div>';
       var body = JQ.esc(m.text);
+      var dishStrip = (!m.streaming && m.dishes && m.dishes.length) ? dishStripHtml(m) : '';
       var warn = '';
       if (m.conflicts && m.conflicts.length) {
         var kws = {};
@@ -67,7 +101,7 @@
           '<button class="btn btn-sm btn-ghost" data-copy="' + idx + '">复制</button>' +
           '</div>';
       }
-      return '<div class="msg ai">' + label + body + warn + medical + tools + '</div>';
+      return '<div class="msg ai">' + label + body + dishStrip + warn + medical + tools + '</div>';
     }
     if (m.role === 'assistant-error') {
       var reason = '';
@@ -100,6 +134,15 @@
     box.innerHTML = JQ.CHAT.messages.length
       ? JQ.CHAT.messages.map(msgHtml).join('')
       : emptyBoxHtml;
+    /* 实拍图加载失败 → emoji 兜底 */
+    box.querySelectorAll('img[data-ask-dish-img]').forEach(function (img) {
+      img.addEventListener('error', function () {
+        var r = JQ.DATA.recipeById(img.getAttribute('data-ask-dish-img'));
+        var holder = document.createElement('div');
+        holder.innerHTML = '<span class="ad-emoji" aria-hidden="true">' + JQ.esc((r && r.emoji) || '🥣') + '</span>';
+        if (img.parentNode) { img.replaceWith(holder.firstElementChild); }
+      }, { once: true });
+    });
     box.scrollTop = box.scrollHeight;
     if (JQ.HEZHI) { JQ.HEZHI.setConversation(JQ.CHAT.messages.length > 0); }
   }
@@ -134,7 +177,7 @@
       '<div class="rec-title">从一个问题开始</div>' +
       '<div class="rec-list">' + quicks.map(function (q, i) {
         return '<button class="rec-chip" data-quick="' + JQ.esc(q) + '" aria-label="' + JQ.esc(q) + '">' +
-          JQ.ICONS.ui(quickIcons[i]) + '<span class="rec-chip-title">' + quickTitles[i] + '</span><small>' + quickDescriptions[i] + '</small></button>';
+          '<img class="app-icon" src="assets/icons/' + quickIcons[i] + '-off.png" alt="" aria-hidden="true"><span class="rec-chip-title">' + JQ.esc(quickTitles[i]) + '</span><small>' + JQ.esc(quickDescriptions[i]) + '</small></button>';
       }).join('') + '</div>' +
       '</div>';
 
@@ -215,9 +258,20 @@
           ctrl = null;
           JQ.CHAT.messages.pop(); // 移除流式占位
           if (res.ok) {
+            /* 推荐菜品：优先取回答中提到的收录菜品；否则回退当前节气推荐（尊重过敏过滤） */
+            var dishIds = matchDishes(res.text, 6);
+            var dishMode = 'mention';
+            if (!dishIds.length && disp && disp.term && JQ.PREFS && JQ.PREFS.picksFor) {
+              try {
+                var picks = JQ.PREFS.picksFor(disp.term.id);
+                dishIds = (picks.list || []).slice(0, 3).map(function (rc) { return rc.id; });
+                if (dishIds.length) { dishMode = 'term'; }
+              } catch (e) { dishIds = []; }
+            }
             JQ.CHAT.messages.push({
               role: 'assistant', text: res.text, medical: res.medical,
-              conflicts: res.conflicts, at: Date.now()
+              conflicts: res.conflicts, at: Date.now(),
+              dishes: dishIds, dishMode: dishMode
             });
           } else {
             JQ.CHAT.messages.push({

@@ -46,15 +46,16 @@
       ? JQ.marksSVG(curTerm, { current: true, cls: 'axis-mark' }) + '<div class="i">第' + CN[curTerm.seq - 1] + '气</div><div class="t">' + JQ.esc(curTerm.name) + '</div><div class="d">' + JQ.fmtMD(JQ.DATA.ONSETS[cur.year][curTerm.id] || '') + ' · ' + curTerm.season + '</div>'
       : '<div class="t small">数据整理中</div>';
 
-    /* 四季分区签牌 */
-    var seasonColors = { 春: '#8FB56A', 夏: '#2E6B4F', 秋: '#C08A2E', 冬: '#3A4459' };
+    /* 四季分区签牌：四季用同一墨绿，标题配英文 */
+    var UNI = '#335959';
+    var SEASON_EN = { 春: 'SPRING', 夏: 'SUMMER', 秋: 'AUTUMN', 冬: 'WINTER' };
     var grid = '';
     ['春', '夏', '秋', '冬'].forEach(function (s) {
-      grid += '<div class="season-title" style="--sc:' + seasonColors[s] + '"><span class="zi">' + s + '</span>六气</div><div class="term-grid">';
+      grid += '<div class="season-title" style="--sc:' + UNI + '"><span class="zi">' + s + '</span><span class="season-en">' + SEASON_EN[s] + '</span></div><div class="term-grid">';
       JQ.DATA.TERMS.filter(function (t) { return t.season === s; }).forEach(function (t) {
-        grid += '<a class="term-cell' + (t.id === curId ? ' now' : '') + '" style="--tc:' + (t.c || seasonColors[s]) + '" href="#/term/' + t.id + '">' +
+        grid += '<a class="term-cell' + (t.id === curId ? ' now' : '') + '" style="--tc:' + UNI + '" href="#/term/' + t.id + '">' +
           (t.id === curId ? '<span class="tc-now">今日</span>' : '') +
-          (JQ.marksSVG ? JQ.marksSVG(t, { cls: 'cell-mark' }) : '') +
+          (JQ.ICONS && JQ.ICONS.term ? JQ.ICONS.term(t.id, { className: 'cell-mark' }) : '') +
           '<span class="ghost" aria-hidden="true">' + (t.seq < 10 ? '0' + t.seq : t.seq) + '</span>' +
           '<div class="tc-name">' + JQ.esc(t.name) + '</div>' +
           '<div class="tc-season">' + JQ.esc(t.pinyin) + '</div></a>';
@@ -62,7 +63,10 @@
       grid += '</div>';
     });
 
-    view.innerHTML = JQ.HEADER('节气百科', JQ.hdrTools('term-search', 'term-gear')) +
+    view.innerHTML = JQ.HEADER('节气百科',
+        '<button class="hdr-icon" id="term-cal" aria-label="回到当前节气">' +
+        '<img class="png-ico" src="assets/icons/calendar-off.png" alt="" aria-hidden="true"></button>' +
+        JQ.hdrTools('term-search', 'term-gear')) +
       JQ.SEARCH.html() +
       '<div class="wrap">' +
       (cur.ok
@@ -72,7 +76,11 @@
       '<div class="card" data-reveal>' + grid + '</div>' +
       '</div>';
 
-    /* 顶栏：节气搜索 + 设置（与首页右上角同位） */
+    /* 顶栏：节气切换（回当前节气）+ 搜索 + 设置 */
+    JQ.$('#term-cal').addEventListener('click', function () {
+      if (cur.ok && cur.term) { location.hash = '#/term/' + cur.term.id; }
+      else { JQ.toast(cur.reason || '当前交节数据不可用', 'err'); }
+    });
     JQ.SEARCH.bind(JQ.$('#term-search'));
     JQ.$('#term-gear').addEventListener('click', function () {
       location.hash = '#/me/settings';
@@ -113,22 +121,16 @@
 
     view.innerHTML =
       JQ.HEADER(t.name + ' · 节气详情',
-        '<button class="btn btn-sm ' + (isFav ? 'btn-warm' : 'btn-ghost') + '" id="fav-btn">' + JQ.ICONS.ui('fav', { active: isFav }) + (isFav ? ' 已收藏' : ' 收藏') + '</button>',
+        '<button class="btn btn-sm ' + (isFav ? 'btn-warm' : 'btn-ghost') + '" id="fav-btn">' + (isFav ? '★ 已收藏' : '☆ 收藏') + '</button>',
         true) +
-      '<div class="wrap ink-page" data-ink-page="term" data-ink-season="' + JQ.esc(t.season) + '">' +
+      '<div class="wrap">' +
       '<div style="--c1:' + (t.c || 'var(--green)') + '">' +
 
-      '<div class="home-hero" style="padding-top:16px">' +
-      (JQ.INK_WASH ? JQ.INK_WASH.landscape() : '') +
-      '<span class="hero-deco l" aria-hidden="true">' + JQ.esc(t.season) + '之月</span>' +
-      '<span class="hero-deco r" aria-hidden="true">月令七十二候</span>' +
-      '<div class="moongate" style="width:min(56vw,210px)"><svg viewBox="0 0 400 400" role="img" aria-label="' + JQ.esc(t.name) + '意象">' + JQ.moongateSVG(t) + '</svg></div>' +
-      '<span class="hero-mark">' + JQ.marksSVG(t) + '</span>' +
+      '<div class="home-hero" style="padding-top:16px;background-image:url(\'assets/ink/' + t.id + '.jpg?v=20261117.5\')">' +
       '<div class="hero-kicker">第' + CN[t.seq - 1] + '气 · ' + JQ.esc(t.season) + '季</div>' +
-      '<h2 class="hero-name" style="font-size:48px">' + JQ.esc(t.name) + '</h2>' +
+      '<h2 class="hero-name" style="font-size:56px">' + JQ.esc(t.name) + '</h2>' +
       '<div class="hero-poem">' + JQ.esc(t.e || '') + '</div>' +
       '</div>' +
-      (JQ.INK_WASH ? JQ.INK_WASH.tools() : '') +
 
       '<div class="card" data-reveal><h2>节气释义</h2>' +
       (t.mean ? '<div style="font-size:15px;line-height:1.95">' + JQ.esc(t.mean) + '</div>' : '<div class="muted small">整理中</div>') +
@@ -161,7 +163,7 @@
       '<div class="small muted" style="margin-top:6px">未列年份的数据尚未收录，不做外推。</div></div>' +
 
       '</div>' +
-      '<button class="btn btn-primary btn-block" id="go-menu">' + JQ.ICONS.ui('bowl') + ' 查看「' + JQ.esc(t.name) + '」食单</button>' +
+      '<button class="btn btn-primary btn-block" id="go-menu">🥣 查看「' + JQ.esc(t.name) + '」食单</button>' +
       '<div class="term-nav" data-reveal aria-label="相邻节气导航">' +
       '<a class="tn-item" href="#/term/' + prevT.id + '"><span class="tn-arrow" aria-hidden="true">←</span>' +
       '<span><small>上一气</small><b>' + JQ.esc(prevT.name) + '</b></span></a>' +

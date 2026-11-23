@@ -1,0 +1,86 @@
+/* ---------- 队友版式：通用图标 + 我的页（footprints/recent/list）+ 节气签牌微调 ---------- */
+/* 挂载于 style.css 之后，同名规则以此为准 */
+
+/* 图标通用（iconography.js 输出） */
+.app-icon{display:inline-block;vertical-align:middle;width:24px;height:24px;flex-shrink:0}
+.state-box .big .app-icon{width:44px;height:44px;color:var(--green2)}
+.mi-emoji .app-icon{color:var(--green2)}
+.icon-state-off{opacity:.55}
+.icon-state-on{opacity:1}
+.card h3 .app-icon{width:22px;height:22px;margin-right:6px;vertical-align:-4px}
+
+/* ---------- 我的（队友版） ---------- */
+.me-head{
+  display:grid;grid-template-columns:56px minmax(0,1fr) auto;
+  align-items:center;gap:10px;padding:10px 4px 18px;
+}
+.me-head .avatar{
+  width:56px;height:56px;border-radius:50%;background:var(--paper2);border:1px solid var(--line);
+  color:var(--green);display:flex;align-items:center;justify-content:center;font-size:30px;
+  font-family:var(--serif);font-weight:400;flex-shrink:0;
+}
+.me-identity{min-width:0}
+.me-name{font-size:18.5px;font-weight:700;line-height:1.4;overflow-wrap:anywhere}
+.me-account-note{margin-top:6px;line-height:1.6;overflow-wrap:anywhere}
+.me-actions{display:flex;gap:8px;align-items:center}
+.me-actions .btn{min-height:44px;white-space:nowrap}
+.me-page .me-list{margin-bottom:16px}
+.me-page .me-item{min-height:78px;padding:14px 16px;gap:12px;text-decoration:none}
+.me-page .mi-emoji{
+  display:flex;align-items:center;justify-content:center;
+  flex:0 0 36px;height:36px;border-radius:10px;background:var(--paper2);
+}
+.me-page .mi-copy{min-width:0;flex:1;font-weight:700}
+.me-page .mi-sub{margin-top:3px;line-height:1.6;font-weight:500;overflow-wrap:anywhere}
+.me-page .mi-arrow{flex-shrink:0;font-size:21px}
+.me-footprints{
+  border:1px solid var(--line);border-radius:18px;background:#F8F7F3;
+  padding:16px;margin-bottom:22px;
+}
+.me-section-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+.me-section-head h2{font-size:18.5px;line-height:1.4;margin:0;letter-spacing:.03em}
+.me-eyebrow{font-size:12px;color:var(--ink3);letter-spacing:.1em;margin:0 0 5px}
+.footprint-count{display:flex;align-items:baseline;gap:4px;white-space:nowrap;color:var(--ink3);font-size:12px}
+.footprint-count b{font:600 32px/1 var(--serif);color:var(--green2)}
+.footprint-grid{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:8px 4px;margin:0;padding:0;list-style:none}
+.footprint-stamp{display:flex;align-items:center;flex-direction:column;gap:3px;color:var(--ink2);font-size:12px;line-height:1.5;border-radius:8px;padding:3px 0}
+.footprint-stamp img{filter:grayscale(1);opacity:.38}
+.footprint-stamp.is-tasted{color:var(--green2);background:var(--green-bg);font-weight:800}
+.footprint-stamp.is-tasted img{filter:none;opacity:1}
+.footprint-note{font-size:12px;color:var(--ink2);line-height:1.65;margin:12px 0 0;border-top:1px solid var(--line);padding-top:10px}
+.me-recent{margin-bottom:22px}
+.me-text-link{font-size:12px;min-height:44px;display:inline-flex;align-items:center;gap:5px;color:var(--green2);white-space:nowrap;text-decoration:none}
+.recent-recipe{display:flex;gap:14px;align-items:center;text-decoration:none;color:var(--ink);padding:12px 0;border-bottom:1px solid var(--line)}
+.recent-recipe:last-child{border-bottom:0;padding-bottom:0}
+.recent-recipe .food-photo{flex:0 0 96px;width:96px;margin:0;border:0;border-radius:10px;overflow:hidden}
+.recent-recipe .food-photo img{height:76px;border-radius:10px 10px 0 0;transition:transform .25s var(--e1)}
+.recent-recipe .food-photo figcaption{padding:3px 5px;font-size:12px;line-height:1.35;justify-content:center}
+.recent-recipe .food-photo-kind{white-space:normal;letter-spacing:0}
+.recent-recipe-copy{display:flex;flex-direction:column;gap:5px;flex:1;min-width:0}
+.recent-recipe-copy strong{font-size:16.5px;line-height:1.5;overflow-wrap:anywhere}
+.recent-recipe-copy > span{font-size:12px;color:var(--ink3)}
+.recent-recipe-copy .recent-recipe-action{color:var(--green2);margin-top:4px}
+.recent-empty{padding:14px 16px;background:var(--paper2);border-radius:14px}
+.recent-empty p{font-size:13.5px;line-height:1.7;color:var(--ink2);margin:0 0 10px}
+.me-storage{font-size:12px;color:var(--ink3);line-height:1.7;padding:0 2px 6px}
+.me-storage summary{cursor:pointer;min-height:44px;display:list-item;padding:10px 0}
+.me-storage p{margin:0 0 8px}
+@media (hover:hover){
+  .recent-recipe:hover strong,.me-text-link:hover{color:var(--green)}
+  .recent-recipe:hover .food-photo img{transform:scale(1.025)}
+  .me-page .me-item:hover{background:var(--paper2)}
+}
+@media (max-width:460px){
+  .me-head{grid-template-columns:56px minmax(0,1fr)}
+  .me-head .avatar{grid-row:1 / span 2;align-self:start}
+  .me-actions{grid-column:2}
+}
+
+/* ---------- 节气签牌：节气徽记图标 + 英文季标 ---------- */
+.season-title .season-en{
+  font-family:var(--sans);font-size:11px;font-weight:700;letter-spacing:.32em;
+  color:var(--ink3);align-self:flex-end;padding-bottom:3px;
+}
+.term-cell .cell-mark{display:block;width:34px;height:34px;margin:0 auto 4px}
+.term-cell .cell-mark svg{width:100%;height:100%;display:block}
+.term-cell .tc-name{font-size:16px;margin-top:2px}

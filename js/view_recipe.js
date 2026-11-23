@@ -59,7 +59,8 @@
     var heroCard = heroPhoto
       ? '<div class="dish-hero">' + heroPhoto +
         '<div class="dish-hero-side">' +
-        '<h2 class="serif" style="font-size:21px;margin:2px 0 4px">' + JQ.esc(r.name) + '</h2>' +
+        '<div style="display:flex;align-items:center;gap:8px"><img class="png-ico" style="width:30px;height:30px;object-fit:contain" src="assets/icons/bowl-on.png" alt="" aria-hidden="true">' +
+        '<h2 class="serif" style="font-size:21px;margin:2px 0">' + JQ.esc(r.name) + '</h2></div>' +
         '<div class="muted small">' +
         (term ? '<a href="#/term/' + term.id + '">' + JQ.esc(term.name) + '</a>' : '') +
         '</div>' +
@@ -76,7 +77,7 @@
 
     view.innerHTML =
       JQ.HEADER(r.name,
-        '<button class="btn btn-sm ' + (isFav ? 'btn-warm' : 'btn-ghost') + '" id="fav-btn">' + JQ.ICONS.ui('fav', { active: isFav }) + (isFav ? ' 已收藏' : ' 收藏') + '</button>',
+        '<button class="btn btn-sm ' + (isFav ? 'btn-warm' : 'btn-ghost') + '" id="fav-btn">' + (isFav ? '★ 已收藏' : '☆ 收藏') + '</button>',
         true) +
       '<div class="wrap">' +
       '<div class="card">' + heroCard + '</div>' +
@@ -93,9 +94,9 @@
       '<div class="card"><h2>为什么推荐</h2><div style="font-size:15px;line-height:1.8">' + JQ.esc(r.reason) + '</div>' +
       '<hr class="divider"><div class="small" style="color:var(--ink-2)"><b>文化出处：</b>' + JQ.esc(r.source) + '</div></div>' +
       '<div style="display:flex;gap:10px;margin:4px 0 8px">' +
-      '<button class="btn btn-primary" style="flex:1" id="ask-btn">' + JQ.ICONS.ui('ask') + ' 问 AI 追问</button>' +
+      '<button class="btn btn-primary" style="flex:1" id="ask-btn">💬 问 AI 追问</button>' +
       '<button class="btn ' + (checkedToday ? 'btn-ghost' : 'btn-plain') + '" style="flex:1" id="checkin-btn">' +
-      JQ.ICONS.ui('checkin', { active: checkedToday }) + (checkedToday ? ' 今日已打卡' : ' 打卡') + '</button>' +
+      (checkedToday ? '✓ 今日已打卡' : '📷 打卡') + '</button>' +
       '</div>' +
       '<button class="btn btn-ghost btn-block" id="addback-btn">➕ 加回今日食单</button>' +
       '<div style="height:12px"></div>' +

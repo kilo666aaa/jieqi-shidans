@@ -80,16 +80,19 @@ figure.food-photo-missing figcaption { justify-content: center; }
 .tcm-v { font-size: 13.5px; line-height: 1.85; }
 @media (max-width: 359px) { .tcm-grid { grid-template-columns: 1fr; } }
 
-/* ---------- ③e 登录/注册场景 ---------- */
-body[data-auth="true"] { background: var(--green2); }
+/* ---------- ③e 登录/注册场景（v4 · 与全站统一宣纸色调） ---------- */
+body[data-auth="true"] { background: var(--paper); }
 body[data-auth="true"] #tabbar { display: none; }
 .auth-scene { position: relative; min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 26px 18px calc(30px + var(--safe-b, 0px)); overflow: hidden; }
-.auth-scene canvas.auth-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
-.auth-brand { position: relative; text-align: center; color: var(--paper); margin-bottom: 18px; }
-.auth-brand .brand-name { font-family: 'PingFang SC', 'HarmonyOS Sans SC', 'Microsoft YaHei', sans-serif; font-size: 42px; font-weight: 800; letter-spacing: .34em; text-indent: .34em; margin: 10px 0 4px; }
-.auth-brand .brand-sub { font-size: 13.5px; letter-spacing: .2em; opacity: .82; font-weight: 600; }
-.auth-brand .brand-motto { margin-top: 6px; font-size: 12px; letter-spacing: .3em; opacity: .6; }
-.auth-card { position: relative; width: min(92vw, 380px); background: rgba(255, 254, 248, .97); border: 1px solid rgba(212, 175, 55, .45); border-radius: 20px; box-shadow: 0 10px 28px rgba(43, 34, 25, .14); padding: 20px 18px; }
+/* 品牌区后一圈淡玉晕，呼应首页 hero */
+.auth-scene::before { content: ""; position: absolute; left: 50%; top: 4%; transform: translateX(-50%);
+  width: min(94vw, 430px); height: 430px; border-radius: 50%; pointer-events: none;
+  background: radial-gradient(circle at 50% 42%, rgba(63, 125, 90, .10), rgba(63, 125, 90, 0) 68%); }
+.auth-brand { position: relative; text-align: center; color: var(--ink); margin-bottom: 18px; }
+.auth-brand .brand-name { font-family: 'PingFang SC', 'HarmonyOS Sans SC', 'Microsoft YaHei', sans-serif; font-size: 42px; font-weight: 800; letter-spacing: .34em; text-indent: .34em; margin: 10px 0 4px; color: var(--ink); }
+.auth-brand .brand-sub { font-size: 13.5px; letter-spacing: .2em; opacity: .72; font-weight: 600; }
+.auth-brand .brand-motto { margin-top: 6px; font-size: 12px; letter-spacing: .3em; opacity: .52; }
+.auth-card { position: relative; width: min(92vw, 380px); background: var(--card); border: 1px solid var(--line); border-radius: 20px; box-shadow: 0 10px 28px rgba(43, 34, 25, .08); padding: 20px 18px; }
 .auth-card h2 { margin: 0 0 4px; font-size: 21px; font-weight: 800; color: var(--ink); text-align: center; letter-spacing: .08em; }
 .auth-card .auth-lead { text-align: center; font-size: 13.5px; color: var(--ink2); margin-bottom: 14px; font-weight: 600; }
 .auth-tabs { display: flex; gap: 8px; margin-bottom: 14px; }
@@ -102,8 +105,11 @@ body[data-auth="true"] #tabbar { display: none; }
 .auth-card .btn-block { margin-top: 4px; }
 .auth-alt { margin-top: 12px; text-align: center; font-size: 13.5px; font-weight: 600; }
 .auth-alt a { color: var(--green); font-weight: 700; }
-.auth-honest { margin-top: 12px; padding: 9px 11px; border-radius: 12px; background: var(--amber-bg); color: var(--amber-deep); font-size: 12px; line-height: 1.75; font-weight: 600; }
 .auth-back { position: absolute; top: calc(14px + var(--safe-t, 0px)); left: 14px; z-index: 2; }
+
+/* 偏好问卷：组员瓷玉图标包（页面主图标 72×72 · 题目图标 50×50） */
+.qz-hero-icon img { display: block; width: 72px; height: 72px; object-fit: contain; }
+.qz-icon img { display: block; width: 50px; height: 50px; object-fit: contain; }
 
 /* ---------- 图解/天文仪卡片向古中式靠拢 ---------- */
 .seasonal-card { border: 1px solid rgba(212, 175, 55, .4); background: var(--card); color: var(--ink); }

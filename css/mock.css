@@ -1,0 +1,10 @@
+/* ============================================================
+   样机截图模式（?mock=1）· 模拟 iPhone16 真机安全区
+   顶部状态栏 59px、底部 Home 条 34px —— 截图管线专用，线上正常访问不受影响
+   ============================================================ */
+body.mock{--safe-t:59px;--safe-b:34px}
+body.mock #view{padding-top:59px}
+body.mock .pagehead{top:59px}
+body.mock .storage-banner{top:59px}
+body.mock .splash{padding-top:108px}
+body.mock .splash-skip{top:calc(59px + 10px)}

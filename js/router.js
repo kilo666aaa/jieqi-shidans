@@ -22,7 +22,7 @@
   JQ.HEADER = function (title, rightHtml, showBack) {
     return '<header class="pagehead">' +
       (showBack
-        ? '<button class="back" id="hdr-back" aria-label="返回">' + JQ.ICONS.ui('back') + '</button>'
+        ? '<button class="back" id="hdr-back" aria-label="返回">‹</button>'
         : '<button class="back" style="visibility:hidden" tabindex="-1" aria-hidden="true">‹</button>') +
       '<h1>' + title + '</h1>' +
       '<div class="hact">' + (rightHtml || '') + '</div>' +
@@ -37,14 +37,6 @@
   function setTab(name) {
     JQ.$$('#tabbar .tab').forEach(function (a) {
       a.classList.toggle('on', a.getAttribute('data-tab') === name);
-      var icon = a.querySelector('[data-nav-icon]');
-      if (icon) {
-        var iconName = icon.getAttribute('data-nav-icon');
-        var artwork = JQ.GENERATED_ICONS && JQ.GENERATED_ICONS.ui[iconName];
-        icon.classList.toggle('art-icon', !!artwork);
-        icon.src = artwork || 'assets/icons/' + iconName +
-          (a.getAttribute('data-tab') === name ? '-on' : '') + '.svg?v=20261116.2';
-      }
     });
   }
 
@@ -55,10 +47,8 @@
     /* 场景组件随路由销毁（粒子/图解各持全局监听或补间） */
     if (JQ.LOGIN_SCENE && JQ.LOGIN_SCENE.dispose) { JQ.LOGIN_SCENE.dispose(); }
     if (JQ.SEASONAL && JQ.SEASONAL.dispose) { JQ.SEASONAL.dispose(); }
-    if (JQ.COURTYARD) { JQ.COURTYARD.dispose(); }
-    if (JQ.HOVER) { JQ.HOVER.dispose(); }
-    if (JQ.INK_WASH) { JQ.INK_WASH.dispose(); }
-    if (JQ.ASK_PAGE) { JQ.ASK_PAGE.dispose(); }
+    if (JQ.ASK_PAGE) { JQ.ASK_PAGE.dispose(); }   /* AI 问答页：WebGL 形象随路由销毁 */
+    if (JQ.HOVER && JQ.HOVER.dispose) { JQ.HOVER.dispose(); } /* 悬停特效随路由销毁 */
 
     var hash = location.hash || '#/home';
     var path = hash.replace(/^#\/?/, '');
@@ -125,8 +115,6 @@
   R.observeReveals = function () {
     var vEl = JQ.$('#view');
     if (!vEl) { return; }
-    if (JQ.HOVER) { JQ.HOVER.mount(vEl); }
-    if (JQ.INK_WASH) { JQ.INK_WASH.mount(vEl); }
     if (window.IntersectionObserver && !R._io) {
       R._io = new IntersectionObserver(function (es) {
         es.forEach(function (e) {

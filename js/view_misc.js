@@ -123,12 +123,11 @@
       JQ.HEADER('分享', '', true) +
       '<div class="wrap" style="text-align:center">' +
       '<div class="card" style="padding:22px 16px">' +
-      '<div class="share-stage" style="position:relative;width:min(64vw,240px);aspect-ratio:3/4;margin:0 auto;border-radius:16px;overflow:hidden;background:var(--paper2);border:1px solid var(--line)">' +
-      '<div class="moongate" style="width:min(52vw,190px);margin:26px auto 10px"><svg viewBox="0 0 400 400" role="img" aria-label="' + JQ.esc(t.name) + '意象">' + JQ.moongateSVG(t) + '</svg></div>' +
-      '<div class="serif" style="font-size:28px;letter-spacing:.14em">' + JQ.esc(t.name) + '</div>' +
-      '<div class="small muted" style="letter-spacing:.3em;margin-top:4px">' + JQ.esc(t.pinyin) + '</div>' +
-      '<div class="small" style="color:var(--ink2);line-height:1.8;margin:12px 14px 8px">' + JQ.esc(t.e || '') + '</div>' +
-      '<div class="small muted" style="position:absolute;left:0;right:0;bottom:10px;letter-spacing:.18em">节气食单 · 不时不食</div>' +
+      '<div class="share-stage" style="position:relative;width:min(64vw,240px);aspect-ratio:3/4;margin:0 auto;border-radius:16px;overflow:hidden;background:#EFE9DC url(\'assets/ink/' + t.id + '.jpg?v=20261117.5\') center 30%/cover no-repeat;border:1px solid var(--line);text-align:left;padding:24px 18px">' +
+      '<div class="serif" style="font-size:12.5px;letter-spacing:.3em;color:var(--ink2)">' + JQ.esc(t.pinyin) + ' · ' + JQ.esc(t.season) + '季</div>' +
+      '<div class="serif" style="font-size:44px;font-weight:600;color:var(--seal);line-height:1.15;margin-top:8px">' + JQ.esc(t.name) + '</div>' +
+      '<div class="small" style="font-weight:600;letter-spacing:.1em;margin-top:6px">' + JQ.esc(t.e || '') + '</div>' +
+      '<div class="small muted" style="position:absolute;left:0;right:0;bottom:0;padding:18px 0 10px;letter-spacing:.18em;text-align:center;background:linear-gradient(rgba(255,255,255,0),rgba(255,255,255,.82) 62%)">顺时食 · 不时不食</div>' +
       '</div>' +
       '<div class="small muted" style="margin-top:14px">好友打开链接即直达「' + JQ.esc(t.name) + '」食单，无需安装</div>' +
       '</div>' +

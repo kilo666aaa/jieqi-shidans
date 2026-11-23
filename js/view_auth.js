@@ -1,13 +1,12 @@
 /* 节气食单 · 视图：本机账号（登录/注册）+ 首次偏好引导
    账号规则（诚实约束）：静态托管无后端，账号只保存在当前浏览器——
    不能跨设备登录、不能短信验证码、不能找回密码；偏好/收藏/打卡始终本机保存
-   v2：全屏「节气星环」3D 粒子场景（js/login_scene.js，Canvas 透视投影）+ GSAP 入场 */
+   v2：全屏「节气星环」3D 粒子场景（js/login_scene.js，Canvas 透视投影）+ GSAP 入场
+   v3：登录场景徽记改页面统一米白色调；移除卡片底部账号说明条 */
 (function () {
   'use strict';
   window.JQ = window.JQ || {};
   JQ.VIEWS = JQ.VIEWS || {};
-
-  var HONEST_NOTE = '本机账号：静态托管无后端，账号仅保存在当前浏览器——不支持跨设备登录、无短信验证码、密码无法找回（可清除数据重新注册）。偏好、收藏、打卡与本机绑定。';
 
   function scene(mode) { /* mode: 'login' | 'register' */
     var view = JQ.$('#view');
@@ -46,7 +45,6 @@
           '<div class="auth-field"><label for="rg-pw2">确认密码</label>' +
           '<input id="rg-pw2" type="password" placeholder="再输入一次" autocomplete="new-password"></div>' +
           '<button class="btn btn-primary btn-block" id="rg-btn">注册并登录（本机）</button>') +
-      '<div class="auth-honest">🔐 ' + HONEST_NOTE + '</div>' +
       '</div>' +
       '</div>';
 
@@ -176,6 +174,14 @@
       return '<span class="qz-tag">画像</span>';
     }
 
+    /* 图标：组员瓷玉图标包（assets/icons/quiz/*.webp，19 款），
+       prefs.js 的 icon 字段存文件名；缺文件时退回文字占位 */
+    function qzIco(name, cls) {
+      if (!name) { return '<span class="' + cls + '"></span>'; }
+      return '<span class="' + cls + '"><img src="assets/icons/quiz/' + encodeURIComponent(name) +
+        '.webp" alt="" loading="lazy"></span>';
+    }
+
     function itemHtml(it) {
       var opts = it.opts.map(function (o) {
         var on = isOn(it, o[0]) ? ' on' : '';
@@ -185,7 +191,7 @@
         opts += '<button type="button" class="qz-opt qz-opt-none' + (ans.allergenNone ? ' warn-on' : '') + '" data-item="' + it.id + '" data-val="__none">暂无已知过敏</button>';
       }
       return '<div class="qz-item">' +
-        '<div class="qz-head"><span class="qz-icon" aria-hidden="true">' + it.icon + '</span>' +
+        '<div class="qz-head">' + qzIco(it.icon, 'qz-icon') +
         '<div class="qz-qt">' + JQ.esc(it.q) + tagOf(it) + '</div></div>' +
         '<div class="qz-opts">' + opts + '</div></div>';
     }
@@ -204,7 +210,7 @@
         '<span class="qz-done">已答 ' + answered() + ' / ' + JQ.PREFS.QUIZ_TOTAL + '</span></div>' +
         '<div class="qz-progress">' + bars + '</div>' +
         '<div class="qz-hero">' +
-        '<span class="qz-hero-icon" aria-hidden="true">' + G.icon + '</span>' +
+        qzIco(G.icon, 'qz-hero-icon') +
         '<h1 class="qz-h1">' + G.title + '</h1>' +
         '<p class="qz-lead">' + G.lead + '</p>' +
         '</div>' +

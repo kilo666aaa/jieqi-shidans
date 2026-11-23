@@ -12,6 +12,10 @@
     if (/[?&]wire=1/.test(location.search)) {
       document.body.classList.add('wire');
     }
+    /* 样机截图模式：?mock=1 模拟真机安全区（状态栏/底部Home条让位） */
+    if (/[?&]mock=1/.test(location.search)) {
+      document.body.classList.add('mock');
+    }
     if (/[?&]nb=1/.test(location.search)) {
       try { JQ.STORE.set(JQ.STORE.KEYS.ONBOARDED, true); } catch (e) { }
     }

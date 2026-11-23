@@ -14,6 +14,8 @@ body.wire{
   --red-bg:#F3F3F3; --red-line:#B8B8B8;
   --sh:none;
   --c1:#555; --c2:#888; --c3:#555;
+  /* 终极兜底：整页强制灰阶，覆盖 emoji 字符等一切彩色漏网 */
+  filter:grayscale(1);
 }
 /* 去纸纹噪点 */
 body.wire::after{display:none}
@@ -24,11 +26,21 @@ body.wire video{filter:grayscale(1) contrast(.82) brightness(1.06)}
 body.wire .moongate svg{filter:grayscale(1) contrast(.85)}
 body.wire .seasonal-stage svg,
 body.wire .seasonal-video{filter:grayscale(1) contrast(.85)}
+/* 内联 SVG 全面灰阶：节气徽记图标、瓷玉题图等（v2 修复彩色漏网） */
+body.wire svg{filter:grayscale(1) contrast(.85) brightness(1.04)}
+/* 内联自定义变量（--sc/--tc/--c1）覆盖线框变量，需强制归灰 */
+body.wire .season-title .zi,
+body.wire .term-cell::after,
+body.wire .term-cell .ghost{color:#3D3D3D!important}
+body.wire .term-cell::after{background:#3D3D3D!important}
 /* 大图容器叠加对角斜线占位纹理，强调"此处为图片占位" */
 body.wire .moongate svg{opacity:.94}
 body.wire .dish-img{filter:grayscale(1) contrast(.8)}
 /* 装饰题字弱化为占位 */
 body.wire .hero-deco{opacity:.5}
+/* 首页水墨背景：线框下退场为浅灰占位块 */
+body.wire .home-hero{background-image:none!important;background:#F0F0F0;border-bottom:1px solid #C9C9C9}
+body.wire .home-hero::before{display:none}
 /* 线框角标（截图时可见，说明这是线框版本） */
 body.wire::before{
   content:"WIREFRAME";position:fixed;right:0;top:44px;z-index:200;

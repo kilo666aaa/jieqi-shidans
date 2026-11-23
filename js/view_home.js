@@ -11,7 +11,6 @@
     '廿一', '廿二', '廿三', '廿四'];
 
   JQ.VIEWS.home = function () {
-    if (JQ.COURTYARD) { JQ.COURTYARD.dispose(); }
     var view = JQ.$('#view');
     var disp = JQ.SOLAR.displayTerm();
     var prefs = JQ.PREFS.get();
@@ -112,34 +111,30 @@
       ticker = '<div><b>' + CN[term.seq - 1] + '</b><small>节气序</small></div>' +
         '<div><b>' + daysLeft + '</b><small>日距下气</small></div>' +
         '<div><b>' + JQ.esc(nextName) + '</b><small>下一气</small></div>' +
-        '<div><b>' + JQ.esc(term.hou[0]) + '</b><small>本节气初候</small></div>';
+        '<div><b>' + JQ.esc(term.hou[0]) + '</b><small>当前候</small></div>';
     }
 
-    var dietHtml = '<div class="card" data-reveal><h2>宜食方向</h2><div style="font-size:15px;line-height:1.9">' + JQ.esc(term.yi) + '</div>' +
-      (term.mean ? '<hr class="divider"><div class="small" style="color:var(--ink2);line-height:1.85">' + JQ.esc(term.mean) + '</div>' : '') + '</div>';
-    dishesHtml = '<section id="today-recipes" class="home-recommendations" aria-label="今日推荐食单">' + dishesHtml + '</section>';
-
-    var heroHtml = '<div class="home-hero">' +
-        (JQ.INK_WASH ? JQ.INK_WASH.landscape() : '') +
-        '<span class="hero-deco l" aria-hidden="true">不时不食</span><span class="hero-deco r" aria-hidden="true">顺时而餐</span>' +
-        '<div class="moongate" id="moongate"><svg viewBox="0 0 400 400" role="img" aria-label="' + JQ.esc(term.name) + '意象">' + JQ.moongateSVG(term) + '</svg></div>' +
-        '<div class="hero-kicker">' + (disp.browsing ? '正在浏览' : '今日节气') + '</div>' +
-        '<h2 class="hero-name">' + JQ.esc(term.name) + '</h2><div class="hero-poem">' + JQ.esc(term.e || '') + '</div>' +
-        '<div class="hero-meta">' + metaLine + '</div><div class="ticker">' + ticker + '</div></div>' +
-        (JQ.INK_WASH ? JQ.INK_WASH.tools() : '');
+    /* 水墨背景：每节气专属图 assets/ink/{termId}.jpg */
+    var inkFile = 'assets/ink/' + JQ.esc(term.id) + '.jpg?v=20261117.4';
 
     view.innerHTML =
-      JQ.HEADER('节气食单',
+      JQ.HEADER('',
         '<button class="hdr-icon" id="home-search" aria-label="搜索节气">' +
-        JQ.ICONS.ui('search') + '</button>' +
+        '<img class="png-ico" src="assets/icons/search-off.png" alt="" aria-hidden="true"></button>' +
         '<button class="hdr-icon" id="home-share" aria-label="复制本页链接">' +
-        JQ.ICONS.ui('share') + '</button>') +
+        '<img class="png-ico" src="assets/icons/share-off.png" alt="" aria-hidden="true"></button>') +
       JQ.SEARCH.html() +
-      '<div class="wrap ink-page" data-ink-page="home" data-ink-season="' + JQ.esc(term.season) + '">' +
+      '<div class="wrap">' +
       browseHtml +
 
-      heroHtml +
-      dietHtml + dishesHtml + notesHtml +
+      '<div class="home-hero" style="background-image:url(\'' + inkFile + '\')">' +
+      '<div class="hero-kicker">' + (disp.browsing ? '正在浏览' : '今日节气') + '</div>' +
+      '<h2 class="hero-name">' + JQ.esc(term.name) + '</h2>' +
+      '<div class="hero-poem">' + JQ.esc(term.e || '') + '</div>' +
+      '<div class="hero-meta">' + metaLine + '</div>' +
+      '<div class="ticker">' + ticker + '</div>' +
+      '</div>' +
+
       '<div class="card" data-reveal><h2>文化解说</h2>' +
       '<div style="font-size:15px;line-height:1.9">' + JQ.esc(term.food) + '</div>' +
       (term.poem
@@ -147,6 +142,12 @@
         '<div class="small muted" style="margin-top:4px;letter-spacing:.1em">—— ' + JQ.esc(term.poem.from) + '</div></div>'
         : '<hr class="divider"><div class="muted small">诗词整理中</div>') +
       '</div>' +
+
+      '<div class="card" data-reveal><h2>宜食方向</h2><div style="font-size:15px;line-height:1.9">' + JQ.esc(term.yi) + '</div>' +
+      (term.mean ? '<hr class="divider"><div class="small" style="color:var(--ink2);line-height:1.85">' + JQ.esc(term.mean) + '</div>' : '') +
+      '</div>' +
+      dishesHtml +
+      notesHtml +
       '<div style="text-align:center" class="muted small serif">— 《论语·乡党》不时，不食 —</div>' +
       '</div>';
 

@@ -3,7 +3,7 @@
 以二十四节气时令食俗为文化主线，回答「今天这个节气吃什么、为什么这样吃」的移动端 H5。
 文化锚点：《论语·乡党》**不时，不食**。
 
-- 静态 H5 为主体；立冬庭院使用 React Three Fiber，已包含构建产物，可直接托管在 GitHub Pages
+- 纯静态实现：原生 HTML/CSS/JS，无框架、无构建工具，可直接托管在 GitHub Pages
 - Hash 路由（`#/home`、`#/recipe/:id`、`#/term/:id`…），静态托管下刷新/直达不 404
 - 统一入口协议：NFC 卡 / 二维码 / 普通链接均为 `/?t=<节气拼音>`（如 `?t=hanlu` → 寒露）
 - 四大板块：今日食单 · AI 问答 · 节气百科 · 我的
@@ -86,22 +86,3 @@ js/app.js                   入口（?t= 协议、首访引导邀请）
 5. 提交推送 → 全组打开网站即显示「已接通（团队服务）」，无需任何配置
 
 优先级：个人密钥 > 团队代理。若部分同学网络打不开 `workers.dev`，可改用 Vercel Edge / Deno Deploy 部署同一份逻辑，或退回个人密钥模式（当前模式不受影响）。
-
-
-## 三维庭院开发
-
-当前首页使用圆窗水墨布局，三维庭院源码作为备用保留，不在首页加载。
-
-网页预览继续使用上面的静态服务器。修改三维源码时，先执行 `npm ci`，再执行 `npm run build:3d`。入口为 `src/courtyard-3d.jsx`，构建结果写入 `js/vendor/courtyard-3d.js`。提交源码、锁文件和构建结果后，GitHub Pages 即可加载；访问网站的用户无需安装依赖。
-
-图标原图保留在本机资源库，站内使用透明 WebP。`scripts/build-icons.mjs` 接受本机生成图片的来源清单路径，输出站内资源和图标展示页。回归检查运行 `npm test`。
-
-课程第三项的交付位于 `deliver/第三部分_功能图标/`：16种功能图标、32个状态、两张展示板与两页PPT。24节气图标另算文化内容素材。原图生成后，依次运行 `node scripts/build-icons.mjs 本机来源清单.json`、`node scripts/export-functional-icons.mjs`、`python scripts/export-icon-ppt.py`。PPT文字和卡片可编辑，图标为独立位图；SVG内嵌图标位图，不是可逐路径编辑的矢量源稿。
-
-## 首页与详情水墨交互
-
-`js/ink_wash.js` 在首页和24个节气详情页按页面标记挂载；`css/ink-wash.css` 控制圆窗降色、远山和墨色视觉。鼠标划过产生飞墨与墨晕，触屏轻触留白触发扩散。暂停选择跨路由保留；低动态、后台页面和离开路由会停止绘制，空闲时不保留帧循环。对应测试为 `tests/ink-wash.test.cjs`。
-
-## 禾知点阵
-
-问答页使用独立的React Three Fiber点云岛：`src/hezhi-3d.jsx`，构建命令`npm run build:hezhi`，输出`js/vendor/hezhi-3d.js`及完整依赖许可。`js/hezhi.js`负责延迟加载、静态降级、暂停、低动态和离页清理；`css/hezhi.css`负责问答页布局。形象由6220个程序化点、眼睛与嘴部组成，无外部模型和贴图。请求状态来自现有AI回调；新增点阵不会自动接通AI服务。
