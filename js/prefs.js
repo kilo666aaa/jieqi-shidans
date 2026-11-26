@@ -178,12 +178,6 @@
         notes.push('当前节气适合「' + sceneLabel + '」的菜品较少，以下推荐按口味为你排了序。');
       }
     }
-    if (prefs.maxTime) {
-      var fast = kept.filter(function (r) { return r.time <= prefs.maxTime; }).length;
-      if (kept.length && fast < Math.min(3, kept.length)) {
-        notes.push('部分菜品耗时超出你设定的上限（≤' + prefs.maxTime + ' 分钟），已在推荐理由中保留说明。');
-      }
-    }
     return { all: list, kept: kept, blocked: blockedNames, notes: notes, blockedCount: list.length - kept.length };
   };
 
