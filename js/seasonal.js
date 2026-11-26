@@ -309,7 +309,7 @@
     return out;
   }
   function render(id,p,icon){var d=data[id];return d?'<svg class="seasonal-svg'+(icon?' seasonal-icon':'')+'" viewBox="60 25 240 215" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="'+esc(d.name+'：'+d.theme+'示意')+'">'+scene(id,p)+'</svg>':'';}
-  function wellness(term,compact){var d=data[typeof term==='string'?term:term.id];if(!d)return '';return '<section class="seasonal-wellness"><h3>顺时食养</h3><p><b>传统食养观念</b> '+esc(d.traditional)+'</p><p><b>现代饮食建议</b> '+esc(d.modern)+'</p>'+(compact?'':'<p><b>日常起居</b> '+esc(d.routine)+'</p>')+'<small>一般科普，不能代替诊疗；食材选择先遵守你的过敏与饮食限制，不自行使用药材。</small></section>';}
+  function wellness(term,compact){var d=data[typeof term==='string'?term:term.id];if(!d)return '';return '<section class="seasonal-wellness"><h3>顺时食养</h3><p><b>传统食养观念</b> '+esc(d.traditional)+'</p><p><b>现代饮食建议</b> '+esc(d.modern)+'</p>'+(compact?'':'<p><b>日常起居</b> '+esc(d.routine)+'</p>')+'</section>';}
   function card(term){var d=data[typeof term==='string'?term:term.id];if(!d)return '';
     var vm=videoMeta[d.id];
     var stageHtml=vm
@@ -318,7 +318,7 @@
     var ctrlHtml=vm
       ?'<button type="button" data-seasonal-toggle aria-pressed="false">播放</button><button type="button" data-seasonal-replay>重播</button><output data-seasonal-readout>实拍自然 · 10 秒循环 · 静音</output>'
       :'<button type="button" data-seasonal-toggle aria-pressed="false">播放</button><button type="button" data-seasonal-replay>重播</button><output data-seasonal-readout>静态示意 · 8 秒</output>';
-    return '<section class="seasonal-card" data-seasonal="'+d.id+'"><div class="seasonal-heading"><span>节气观察室 · '+(vm?'实拍自然':'8 秒图解')+'</span><h3>'+esc(d.theme)+'</h3></div><div class="seasonal-stage" data-seasonal-stage>'+stageHtml+'</div><div class="seasonal-controls">'+ctrlHtml+'</div>'+(vm?'':'<label class="seasonal-scrubber">观察进度<input type="range" min="0" max="100" value="70" aria-label="图解时间进度" data-seasonal-progress></label>')+'<p class="seasonal-caption">'+esc(d.explanation)+'</p><p class="seasonal-note">'+(vm?'实拍素材经加速与剪辑 · 各地物候不同步 · 图片与视频仅供意象参考':'定性示意 · 时间经过压缩 · 代表意象并非各地同步实况')+'</p><div class="seasonal-copy"><h3>天文与时令</h3><p><b>太阳黄经 '+d.longitude+'°</b> · '+esc(d.meaning)+'</p><p>每隔黄经15°为一个节气；实际交节以当年时刻为准，公历日期范围只是参考。</p><p><b>气候与地域</b> '+esc(d.climate)+'</p><h3>常见误解</h3><p>'+esc(d.misconception)+'</p></div>'+wellness(term,false)+'</section>';}
+    return '<section class="seasonal-card" data-seasonal="'+d.id+'"><div class="seasonal-heading"><span>节气观察室 · '+(vm?'实拍自然':'8 秒图解')+'</span><h3>'+esc(d.theme)+'</h3></div><div class="seasonal-stage" data-seasonal-stage>'+stageHtml+'</div><div class="seasonal-controls">'+ctrlHtml+'</div>'+(vm?'':'<label class="seasonal-scrubber">观察进度<input type="range" min="0" max="100" value="70" aria-label="图解时间进度" data-seasonal-progress></label>')+'<p class="seasonal-caption">'+esc(d.explanation)+'</p><div class="seasonal-copy"><h3>天文与时令</h3><p><b>太阳黄经 '+d.longitude+'°</b> · '+esc(d.meaning)+'</p><p>每隔黄经15°为一个节气；实际交节以当年时刻为准，公历日期范围只是参考。</p><p><b>气候与地域</b> '+esc(d.climate)+'</p><h3>常见误解</h3><p>'+esc(d.misconception)+'</p></div>'+wellness(term,false)+'</section>';}
   var cleanups=[];
   function dispose(){cleanups.splice(0).forEach(function(fn){fn();});}
   function mount(root){

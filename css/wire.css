@@ -1,7 +1,10 @@
 /* ============================================================
    节气食单 · 线框模式（?wire=1）
-   灰阶皮肤：结构、层级、占位全部保留，色彩与照片退场。
+   灰阶皮肤：结构、层级、文字全部保留；照片、插画、图标、视频
+   统一退场为「浅灰方框」占位——线框图只由线框与方框组成。
    用途：线框图交付（与高保真图同一套页面代码，一一对应）
+   注意：不要给 body 加 filter。加了之后 fixed 定位的底部导航、
+   弹层会失去视口参照，底部导航栏会跑到长页最底端，首屏截不到。
    ============================================================ */
 body.wire{
   --paper:#FFFFFF; --paper2:#F6F6F6; --card:#FFFFFF;
@@ -14,36 +17,46 @@ body.wire{
   --red-bg:#F3F3F3; --red-line:#B8B8B8;
   --sh:none;
   --c1:#555; --c2:#888; --c3:#555;
-  /* 终极兜底：整页强制灰阶，覆盖 emoji 字符等一切彩色漏网 */
-  filter:grayscale(1);
+  --wire-img:#D9D9D9;   /* 线框下图片 / 图标占位方框的颜色 */
 }
 /* 去纸纹噪点 */
 body.wire::after{display:none}
-/* 位图与视频：灰阶占位感 */
-body.wire img{filter:grayscale(1) contrast(.82) brightness(1.06)}
-body.wire video{filter:grayscale(1) contrast(.82) brightness(1.06)}
-/* SVG 场景（月洞门实景/观察室）整体灰阶 */
-body.wire .moongate svg{filter:grayscale(1) contrast(.85)}
-body.wire .seasonal-stage svg,
-body.wire .seasonal-video{filter:grayscale(1) contrast(.85)}
-/* 内联 SVG 全面灰阶：节气徽记图标、瓷玉题图等（v2 修复彩色漏网） */
-body.wire svg{filter:grayscale(1) contrast(.85) brightness(1.04)}
+
+/* ---------- 图片占位方框 ---------- */
+/* 位图：画面移出可见区，只剩元素自身的浅灰底（位置、尺寸、圆角沿用原元素） */
+body.wire img{object-fit:none!important;object-position:-99999px -99999px!important;background:var(--wire-img)}
+/* 内联 SVG（图标、插画、月洞门场景）：内容隐藏，元素框填浅灰 */
+body.wire svg{background:var(--wire-img)}
+body.wire svg > *{visibility:hidden}
+/* 视频：压成纯浅灰块 */
+body.wire video{filter:contrast(0) brightness(1.46);background:var(--wire-img)}
+/* Canvas 粒子装饰：线框下不画 */
+body.wire canvas{visibility:hidden}
+body.wire .hezhi-figure{background:var(--wire-img)}   /* 禾知三维形象所在区域：整块占位 */
+/* CSS 背景图：撤图，换浅灰块 */
+body.wire .home-hero{background-image:none!important;background:var(--wire-img);border-bottom:1px solid #C9C9C9}
+body.wire .home-hero::before{display:none}
+body.wire .term-cell{background-image:none!important;background:var(--wire-img)}
+body.wire .moongate{background:var(--wire-img)}
+
+/* ---------- 硬编码彩色的元素（不吃上面的变量，逐个归灰） ---------- */
+/* 只加在这些局部容器上：容器内部没有 fixed 定位的弹层，不会影响底部导航 */
+body.wire .s-badge,            /* 搜索结果里的季节标签 */
+body.wire .notice-green,       /* 设置页的接入状态提示 */
+body.wire .hezhi-panel,        /* AI 问答页「禾知」面板 */
+body.wire .seasonal-card,      /* 节气详情的观察室卡片 */
+body.wire .rec-chip,
+body.wire #ask-input,
+body.wire .send,
+body.wire .btn-plain{filter:grayscale(1)}
+/* 提示条里的 emoji 图标（.notice-ico，在 view_me.js / view_home.js 里）：线框下变成灰色小方框 */
+body.wire .notice-ico{display:inline-block;width:1.15em;height:1.15em;line-height:1;border-radius:3px;background:var(--wire-img);overflow:hidden;color:transparent;vertical-align:-.2em}
+/* 彩色 emoji 等字符漏网 */
+body.wire .mi-emoji,body.wire .season-title,body.wire .hero-deco{filter:grayscale(1)}
 /* 内联自定义变量（--sc/--tc/--c1）覆盖线框变量，需强制归灰 */
 body.wire .season-title .zi,
 body.wire .term-cell::after,
 body.wire .term-cell .ghost{color:#3D3D3D!important}
 body.wire .term-cell::after{background:#3D3D3D!important}
-/* 大图容器叠加对角斜线占位纹理，强调"此处为图片占位" */
-body.wire .moongate svg{opacity:.94}
-body.wire .dish-img{filter:grayscale(1) contrast(.8)}
 /* 装饰题字弱化为占位 */
 body.wire .hero-deco{opacity:.5}
-/* 首页水墨背景：线框下退场为浅灰占位块 */
-body.wire .home-hero{background-image:none!important;background:#F0F0F0;border-bottom:1px solid #C9C9C9}
-body.wire .home-hero::before{display:none}
-/* 线框角标（截图时可见，说明这是线框版本） */
-body.wire::before{
-  content:"WIREFRAME";position:fixed;right:0;top:44px;z-index:200;
-  font:600 10px/1 var(--sans);letter-spacing:.2em;color:#fff;background:#4a4a4a;
-  padding:5px 8px;border-radius:6px 0 0 6px;opacity:.85;pointer-events:none;
-}

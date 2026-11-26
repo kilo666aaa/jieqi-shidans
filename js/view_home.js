@@ -14,7 +14,6 @@
     var view = JQ.$('#view');
     var disp = JQ.SOLAR.displayTerm();
     var prefs = JQ.PREFS.get();
-    var aState = JQ.PREFS.allergenState();
 
     /* 节气定位失败（超出交节数据覆盖）：诚实提示，不伪造 */
     if (!disp.term) {
@@ -30,16 +29,12 @@
     }
 
     var term = disp.term;
+    JQ.ROUTER.paintTerm(term);
     var ranked = JQ.PREFS.rankTermRecipes(term.id);
     var picks = JQ.PREFS.picksFor(term.id);
 
-    /* 顶部浏览提示（非当前节气时） */
-    var browseHtml = '';
-    if (disp.browsing) {
-      browseHtml =
-        '<div class="browse-banner">🔖 正在浏览：<b>' + JQ.esc(term.name) + '</b>' +
-        '<button class="btn btn-sm btn-warm" id="back-to-now">回到当前节气</button></div>';
-    }
+    /* 2026-11-24：按用户截图要求，删除「正在浏览：X / 回到当前节气」横幅。
+       浏览态仍由 hero-kicker 的「正在浏览」标识；节气定位与内容逻辑均不变。 */
 
     /* 过敏提示：首页不再展示横幅；硬过滤与菜品角标逻辑不变 */
 
@@ -50,7 +45,7 @@
         ? '本节气候选菜共 ' + ranked.all.length + ' 道，其中 ' + ranked.blockedCount + ' 道因命中你的过敏硬限制被过滤，剩余 0 道。'
         : '本节气候选菜暂未收录。';
       dishesHtml =
-        '<div class="card"><div class="state-box"><div class="big">🥣</div>' +
+        '<div class="card home-picks"><div class="state-box"><div class="big">🥣</div>' +
         '<div><b>暂无可推荐的菜品</b></div>' +
         '<div class="small muted" style="margin-top:6px;line-height:1.8">' + JQ.esc(why) + '<br>过敏限制不会被放宽以凑数。你可以在 AI 问答中让助手基于可用食材给替代思路，或到节气百科看看相邻节气。</div>' +
         '<a class="btn btn-ghost" href="#/ask">去问 AI 替代方案</a></div></div>';
@@ -65,7 +60,7 @@
           '<div class="d-meta">' + JQ.esc(r.reason) + '</div>' +
           '</div></div>';
       };
-      dishesHtml = '<div class="card" data-reveal><div style="display:flex;align-items:center;margin-bottom:4px">' +
+      dishesHtml = '<div class="card home-picks" data-reveal><div class="home-picks-heading">' +
         '<h2 style="flex:1">今日推荐 <span class="muted small serif" style="letter-spacing:.06em">候选 ' + picks.poolSize + ' 道</span></h2>' +
         '<button class="btn btn-sm btn-plain" id="rotate-btn">换一换 ⇄</button></div>';
       if (picks.list.length > 1) {
@@ -81,19 +76,13 @@
       } else {
         dishesHtml += picks.list.map(slideOf).join('');
       }
-      if (picks.poolSize <= 3) {
-        dishesHtml += '<div class="small muted" style="padding-top:8px">候选池仅有 ' + picks.poolSize + ' 道（不放宽过敏限制补足），换一换将循环推荐。</div>';
-      }
       dishesHtml += '</div>';
     }
 
-    /* 软偏好差异说明 + 硬过滤结果 */
+    /* 软偏好差异说明 */
     var notesHtml = (ranked.notes || []).map(function (n) {
       return '<div class="notice-blue">' + JQ.esc(n) + '</div>';
     }).join('');
-    if (ranked.blockedCount > 0 && aState === 'specific') {
-      notesHtml += '<div class="notice-green">🛡 已按你的过敏硬限制隐去 ' + ranked.blockedCount + ' 道菜品，换一换也只在剩余候选池内轮换，不会放宽。</div>';
-    }
 
     /* 交节与节奏条数据 */
     var cur = JQ.SOLAR.current();
@@ -118,32 +107,31 @@
     var inkFile = 'assets/ink/' + JQ.esc(term.id) + '.jpg?v=20261117.4';
 
     view.innerHTML =
-      JQ.HEADER('',
+      /* 2026-11-25：「今日节气」上移到页头，贴左、与搜索图标同一行；
+         节气名与候语改为竖排（贴左），交节信息保持横排。 */
+      JQ.HEADER(disp.browsing ? '正在浏览' : '今日节气',
         '<button class="hdr-icon" id="home-search" aria-label="搜索节气">' +
-        '<img class="png-ico" src="assets/icons/search-off.png" alt="" aria-hidden="true"></button>' +
-        '<button class="hdr-icon" id="home-share" aria-label="复制本页链接">' +
-        '<img class="png-ico" src="assets/icons/share-off.png" alt="" aria-hidden="true"></button>') +
+        '<img class="png-ico" src="assets/icons/search-on.png" alt="" aria-hidden="true"></button>') +
       JQ.SEARCH.html() +
-      '<div class="wrap">' +
-      browseHtml +
-
+      '<div class="wrap home-paper" data-season="' + JQ.esc(term.season) + '">' +
       '<div class="home-hero" style="background-image:url(\'' + inkFile + '\')">' +
-      '<div class="hero-kicker">' + (disp.browsing ? '正在浏览' : '今日节气') + '</div>' +
+      '<div class="hero-vert">' +
       '<h2 class="hero-name">' + JQ.esc(term.name) + '</h2>' +
-      '<div class="hero-poem">' + JQ.esc(term.e || '') + '</div>' +
+      (term.e ? '<div class="hero-poem">' + JQ.esc(term.e) + '</div>' : '') +
+      '</div>' +
       '<div class="hero-meta">' + metaLine + '</div>' +
       '<div class="ticker">' + ticker + '</div>' +
       '</div>' +
 
-      '<div class="card" data-reveal><h2>文化解说</h2>' +
+      '<div class="card home-culture" data-reveal><h2>文化解说</h2>' +
       '<div style="font-size:15px;line-height:1.9">' + JQ.esc(term.food) + '</div>' +
       (term.poem
-        ? '<hr class="divider"><div class="poem">' + JQ.esc(term.poem.text) +
-        '<div class="small muted" style="margin-top:4px;letter-spacing:.1em">—— ' + JQ.esc(term.poem.from) + '</div></div>'
+        ? '<hr class="divider"><div class="poem"><div class="home-poem-copy">' + JQ.esc(term.poem.text) +
+        '<div class="small muted" style="margin-top:4px;letter-spacing:.1em">—— ' + JQ.esc(term.poem.from) + '</div></div></div>'
         : '<hr class="divider"><div class="muted small">诗词整理中</div>') +
       '</div>' +
 
-      '<div class="card" data-reveal><h2>宜食方向</h2><div style="font-size:15px;line-height:1.9">' + JQ.esc(term.yi) + '</div>' +
+      '<div class="card home-guidance" data-reveal><h2>宜食方向</h2><div class="home-guidance-copy" style="font-size:15px;line-height:1.9">' + JQ.esc(term.yi) + '</div>' +
       (term.mean ? '<hr class="divider"><div class="small" style="color:var(--ink2);line-height:1.85">' + JQ.esc(term.mean) + '</div>' : '') +
       '</div>' +
       dishesHtml +
@@ -152,25 +140,9 @@
       '</div>';
 
     /* 事件绑定 */
-    var shareBtn = JQ.$('#home-share');
-    if (shareBtn) {
-      shareBtn.addEventListener('click', function () {
-        var link = JQ.SOLAR.shareLink(term.id);
-        JQ.copyText(link);
-        JQ.toast('链接已复制（不含任何个人偏好）', '', 3000);
-      });
-    }
-
     /* ---------- 节气搜索（共享模块：名称 / 拼音 / 季节） ---------- */
     JQ.SEARCH.bind(JQ.$('#home-search'));
 
-    var backNow = JQ.$('#back-to-now');
-    if (backNow) {
-      backNow.addEventListener('click', function () {
-        JQ.SOLAR.browseTerm = null;
-        JQ.ROUTER.go('#/home');
-      });
-    }
     var rot = JQ.$('#rotate-btn');
     if (rot) {
       rot.addEventListener('click', function () {

@@ -84,7 +84,7 @@
       (options.current ? '<circle cx="107" cy="15" r="4" fill="#B5533E"/>' : '') + '</svg>';
   }
   function termImage(id) {
-    return JQ.GENERATED_ICONS && JQ.GENERATED_ICONS.terms[id] || 'assets/seasonal/icons/' + id + '.svg';
+    return 'assets/seasonal/icons/' + id + '.webp?v=20261124.2';
   }
   JQ.ICONS = { ui: uiIcon, term: termIcon, termImage: termImage, uiNames: Object.keys(ui), termIds: Object.keys(terms) };
 })();

@@ -1,1 +1,72 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="#3F7D5A" stroke="#3F7D5A" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4.4 4.8 11h3.6v6.4h7.2V11h3.6z"/><path d="M12 17.4v3"/></svg>
+<svg viewBox="145 132 760 760" xmlns="http://www.w3.org/2000/svg" width="1024" height="1024">
+  <!-- 用户生成的高端版分享按键图标（2026-11-24）。
+       去掉原稿的纯白底 rect 与 bg-grad，改为透明底；viewBox 裁掉四周留白，
+       让 24px 的顶栏按钮里图形不会显得过小。图形路径与配色保持原样。 -->
+  <defs>
+    <radialGradient id="node-grad" cx="30%" cy="24%" r="78%">
+      <stop offset="0%" stop-color="#f6f0d9" stop-opacity="0.98" />
+      <stop offset="42%" stop-color="#d8d2aa" stop-opacity="0.92" />
+      <stop offset="74%" stop-color="#aeb06f" stop-opacity="0.88" />
+      <stop offset="100%" stop-color="#8d9354" stop-opacity="0.92" />
+    </radialGradient>
+
+    <linearGradient id="bar-grad" x1="20%" y1="0%" x2="80%" y2="100%">
+      <stop offset="0%" stop-color="#f3edd6" stop-opacity="0.88" />
+      <stop offset="28%" stop-color="#d9d3ac" stop-opacity="0.82" />
+      <stop offset="62%" stop-color="#b3b672" stop-opacity="0.80" />
+      <stop offset="100%" stop-color="#8f9557" stop-opacity="0.86" />
+    </linearGradient>
+
+    <linearGradient id="shine-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.92" />
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0" />
+    </linearGradient>
+  </defs>
+
+  <!-- 透明底：不铺底色、不加光晕，只保留三个玉青节点与连线 -->  <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M 413 443 L 601 330" stroke="url(#bar-grad)" stroke-width="94" opacity="0.86" />
+    <path d="M 434 594 L 601 691" stroke="url(#bar-grad)" stroke-width="94" opacity="0.86" />
+  </g>
+
+  <g>
+    <circle cx="316" cy="510" r="143" fill="url(#node-grad)" opacity="0.98" />
+    <circle cx="708" cy="289" r="143" fill="url(#node-grad)" opacity="0.98" />
+    <circle cx="708" cy="735" r="143" fill="url(#node-grad)" opacity="0.98" />
+  </g>
+
+  <g opacity="0.32">
+    <path d="M 382 425 C 329 385, 258 398, 235 455 C 217 501, 245 548, 289 561 C 338 576, 386 546, 406 498 C 417 472, 412 442, 382 425 Z" fill="url(#shine-grad)" />
+    <path d="M 753 174 C 700 134, 629 147, 606 204 C 588 250, 616 297, 660 310 C 709 325, 757 295, 777 247 C 788 221, 783 191, 753 174 Z" fill="url(#shine-grad)" />
+    <path d="M 753 620 C 700 580, 629 593, 606 650 C 588 696, 616 743, 660 756 C 709 771, 757 741, 777 693 C 788 667, 783 637, 753 620 Z" fill="url(#shine-grad)" />
+  </g>
+
+  <g fill="#ffffff" opacity="0.92">
+    <ellipse cx="281" cy="458" rx="38" ry="15" transform="rotate(-30 281 458)" />
+    <ellipse cx="676" cy="237" rx="38" ry="15" transform="rotate(-30 676 237)" />
+    <ellipse cx="676" cy="683" rx="38" ry="15" transform="rotate(-30 676 683)" />
+  </g>
+
+  <g fill="#ffffff" opacity="0.78">
+    <circle cx="351" cy="415" r="7" />
+    <circle cx="746" cy="194" r="7" />
+    <circle cx="746" cy="640" r="7" />
+  </g>
+
+  <g opacity="0.18">
+    <path d="M 195 498 C 228 430, 290 381, 354 368 C 404 358, 454 367, 495 391 C 445 392, 389 414, 340 452 C 301 482, 258 530, 236 571 C 220 540, 216 512, 195 498 Z" fill="#ffffff" />
+    <path d="M 611 202 C 651 164, 705 139, 757 143 C 811 148, 855 179, 877 227 C 834 191, 779 180, 723 196 C 685 207, 646 231, 616 262 C 607 244, 607 220, 611 202 Z" fill="#ffffff" />
+    <path d="M 611 648 C 651 610, 705 585, 757 589 C 811 594, 855 625, 877 673 C 834 637, 779 626, 723 642 C 685 653, 646 677, 616 708 C 607 690, 607 666, 611 648 Z" fill="#ffffff" />
+  </g>
+
+  <g opacity="0.16">
+    <path d="M 238 474 C 265 437, 299 416, 334 410" fill="none" stroke="#7b7f48" stroke-width="10" stroke-linecap="round" />
+    <path d="M 633 252 C 660 215, 694 194, 729 188" fill="none" stroke="#7b7f48" stroke-width="10" stroke-linecap="round" />
+    <path d="M 633 698 C 660 661, 694 640, 729 634" fill="none" stroke="#7b7f48" stroke-width="10" stroke-linecap="round" />
+  </g>
+
+  <g opacity="0.14">
+    <path d="M 317 372 C 236 372, 176 437, 176 510 C 176 587, 239 654, 316 654 C 395 654, 458 589, 458 510 C 458 434, 394 372, 317 372 Z" fill="none" stroke="#ffffff" stroke-width="4" />
+    <path d="M 709 151 C 628 151, 568 216, 568 289 C 568 366, 631 433, 708 433 C 787 433, 850 368, 850 289 C 850 213, 786 151, 709 151 Z" fill="none" stroke="#ffffff" stroke-width="4" />
+    <path d="M 709 597 C 628 597, 568 662, 568 735 C 568 812, 631 879, 708 879 C 787 879, 850 814, 850 735 C 850 659, 786 597, 709 597 Z" fill="none" stroke="#ffffff" stroke-width="4" />
+  </g>
+</svg>

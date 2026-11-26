@@ -161,23 +161,37 @@
       if (r) { ctxChips += '<span class="ctx-chip" id="ctx-recipe">🍲 ' + JQ.esc(r.name) + ' ✕</span>'; }
     }
 
+    /* 候选问题：8 个互不重叠的维度（推荐 / 食俗 / 场景 / 替换 / 食养 / 做法 / 忌口 / 食材），
+       均落在 AI 系统提示的「时令饮食、食材替换、家常做法、食俗文化、过敏硬限制」范围内。 */
     var quicks = disp.term ? [
       '「' + disp.term.name + '」适合吃什么？为什么？',
       '讲讲「' + disp.term.name + '」的食俗和来历',
       JQ.CHAT.contextRecipe && r ? '「' + r.name + '」可以用什么食材替换？' : '食堂场景怎么按节气选菜？',
-      '对某种食材过敏，帮我看看替代方案'
-    ] : ['今天适合吃什么？', '讲讲节气食俗'];
+      '对某种食材过敏，帮我看看替代方案',
+      '「' + disp.term.name + '」节气在饮食上有什么讲究？',
+      '用「' + disp.term.name + '」的当季食材做一道家常菜，给个简单步骤',
+      '我有忌口，帮我核对今天的食单有没有冲突',
+      '「' + disp.term.name + '」有哪些当季食材？怎么挑选？'
+    ] : [
+      '今天适合吃什么？',
+      '讲讲节气食俗',
+      JQ.CHAT.contextRecipe && r ? '「' + r.name + '」可以用什么食材替换？' : '食堂场景怎么按节气选菜？',
+      '对某种食材过敏，帮我看看替代方案',
+      '节气在饮食上有什么讲究？',
+      '用时令食材做一道家常菜，给个简单步骤',
+      '我有忌口，帮我核对今天的食单有没有冲突',
+      '这个节气有哪些当季食材？怎么挑选？'
+    ];
 
-    var quickTitles = ['今天吃什么', '了解食俗', JQ.CHAT.contextRecipe && r ? '菜谱追问' : '食堂怎么选', '替代食材'];
-    var quickDescriptions = ['顺着时令安排一餐', '聊聊节气里的饮食文化', JQ.CHAT.contextRecipe && r ? '看看食材如何调整' : '用常见菜品搭配一餐', '说出需要避开的食材'];
-    var quickIcons = ['bowl', 'term', 'leaf', 'edit'];
+    var quickTitles = ['今天吃什么', '了解食俗', JQ.CHAT.contextRecipe && r ? '菜谱追问' : '食堂怎么选', '替代食材',
+      '顺时食养', '家常做法', '忌口核对', '当季食材'];
+    var quickIcons = ['bowl', 'term', 'leaf', 'edit', 'info', 'search', 'shield', 'calendar'];
     /* 形象独立于消息列表，流式更新不会反复创建WebGL。 */
     emptyBoxHtml =
       '<div class="ask-empty">' +
-      '<div class="rec-title">从一个问题开始</div>' +
       '<div class="rec-list">' + quicks.map(function (q, i) {
         return '<button class="rec-chip" data-quick="' + JQ.esc(q) + '" aria-label="' + JQ.esc(q) + '">' +
-          '<img class="app-icon" src="assets/icons/' + quickIcons[i] + '-off.png" alt="" aria-hidden="true"><span class="rec-chip-title">' + JQ.esc(quickTitles[i]) + '</span><small>' + JQ.esc(quickDescriptions[i]) + '</small></button>';
+          '<img class="app-icon" src="assets/icons/' + quickIcons[i] + '-on.png" alt="" aria-hidden="true"><span class="rec-chip-title">' + JQ.esc(quickTitles[i]) + '</span></button>';
       }).join('') + '</div>' +
       '</div>';
 
@@ -186,7 +200,7 @@
       JQ.SEARCH.html() +
       (st.ready ? '' : '<div class="ai-status-banner unconfigured" style="margin:12px 16px 0">🔌 AI 服务未接通——未配置 API Key。食单与百科不受影响。<a href="#/me/settings"><b>去设置 →</b></a></div>') +
       (ctxChips ? '<div style="padding:8px 16px 0">' + ctxChips + '</div>' : '') +
-      (JQ.HEZHI ? JQ.HEZHI.html(disp.term, st.ready) : '') +
+      (JQ.HEZHI ? JQ.HEZHI.html(disp.term) : '') +
       '<div class="chat-area" id="chat-area">' +
       '<div id="chat-box"></div>' +
       '</div>' +

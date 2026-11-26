@@ -25,10 +25,21 @@
 .me-actions{display:flex;gap:8px;align-items:center}
 .me-actions .btn{min-height:44px;white-space:nowrap}
 .me-page .me-list{margin-bottom:16px}
+.pref-page .card .opt{font-family:var(--sans)}
 .me-page .me-item{min-height:78px;padding:14px 16px;gap:12px;text-decoration:none}
 .me-page .mi-emoji{
   display:flex;align-items:center;justify-content:center;
   flex:0 0 36px;height:36px;border-radius:10px;background:var(--paper2);
+}
+body:not(.wire) .me-page .me-item .mi-emoji {
+  flex-basis: 42px;
+  height: 42px;
+  background: #eee8d7;
+}
+body:not(.wire) .me-page .me-item .mi-emoji .app-icon {
+  width: 31px;
+  height: 31px;
+  filter: brightness(1.1) saturate(1.22) contrast(1.06);
 }
 .me-page .mi-copy{min-width:0;flex:1;font-weight:700}
 .me-page .mi-sub{margin-top:3px;line-height:1.6;font-weight:500;overflow-wrap:anywhere}
@@ -53,7 +64,7 @@
 .recent-recipe{display:flex;gap:14px;align-items:center;text-decoration:none;color:var(--ink);padding:12px 0;border-bottom:1px solid var(--line)}
 .recent-recipe:last-child{border-bottom:0;padding-bottom:0}
 .recent-recipe .food-photo{flex:0 0 96px;width:96px;margin:0;border:0;border-radius:10px;overflow:hidden}
-.recent-recipe .food-photo img{height:76px;border-radius:10px 10px 0 0;transition:transform .25s var(--e1)}
+.recent-recipe .food-photo img{height:76px;border-radius:10px;transition:transform .25s var(--e1)}
 .recent-recipe .food-photo figcaption{padding:3px 5px;font-size:12px;line-height:1.35;justify-content:center}
 .recent-recipe .food-photo-kind{white-space:normal;letter-spacing:0}
 .recent-recipe-copy{display:flex;flex-direction:column;gap:5px;flex:1;min-width:0}
@@ -62,9 +73,6 @@
 .recent-recipe-copy .recent-recipe-action{color:var(--green2);margin-top:4px}
 .recent-empty{padding:14px 16px;background:var(--paper2);border-radius:14px}
 .recent-empty p{font-size:13.5px;line-height:1.7;color:var(--ink2);margin:0 0 10px}
-.me-storage{font-size:12px;color:var(--ink3);line-height:1.7;padding:0 2px 6px}
-.me-storage summary{cursor:pointer;min-height:44px;display:list-item;padding:10px 0}
-.me-storage p{margin:0 0 8px}
 @media (hover:hover){
   .recent-recipe:hover strong,.me-text-link:hover{color:var(--green)}
   .recent-recipe:hover .food-photo img{transform:scale(1.025)}
@@ -76,11 +84,6 @@
   .me-actions{grid-column:2}
 }
 
-/* ---------- 节气签牌：节气徽记图标 + 英文季标 ---------- */
-.season-title .season-en{
-  font-family:var(--sans);font-size:11px;font-weight:700;letter-spacing:.32em;
-  color:var(--ink3);align-self:flex-end;padding-bottom:3px;
-}
 .term-cell .cell-mark{display:block;width:34px;height:34px;margin:0 auto 4px}
 .term-cell .cell-mark svg{width:100%;height:100%;display:block}
 .term-cell .tc-name{font-size:16px;margin-top:2px}

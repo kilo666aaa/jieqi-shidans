@@ -1,0 +1,43 @@
+/* 共享顶栏保留实色底，水墨放在标题和操作区之间。 */
+body:not(.wire) #view .pagehead {
+  background: linear-gradient(90deg, #f8f5ec 5%, #f8f5ecdf 38%,
+      #f8f5ec38 68%, #f8f5ecbf 86%, #f8f5eceb 100%),
+    var(--header-ink, url("../assets/ink/home-paper-bamboo.webp"))
+      right var(--header-ink-y, 84%) / 100% auto no-repeat #f8f5ec;
+  backdrop-filter: none;
+  border-bottom-color: rgb(52 71 59 / 12%);
+}
+
+body[data-page="recipe"][data-season="冬"] {
+  --header-ink: url("../assets/ink/home-paper-plum.webp");
+  --header-ink-y: 41%;
+}
+
+/* 欢迎页的标题栏和正文共享同一张底画。 */
+body.hezhi-ask-page:not(.wire) #view .pagehead {
+  background: transparent;
+  border-bottom-color: transparent;
+}
+
+body.hezhi-ask-page:not(.wire) #view:has(.hezhi-panel.is-compact) .pagehead {
+  background: #f8f5ec;
+}
+
+body:not(.wire):is([data-page="home"], [data-page="term"]) #view .pagehead {
+  background: var(--reading-page-paper);
+}
+
+body:not(.wire):is([data-page="home"], [data-page="term"], [data-page="ask"]) .pagehead .hdr-icon {
+  width: 44px;
+  height: 44px;
+}
+
+body:not(.wire):is([data-page="home"], [data-page="term"], [data-page="ask"]) .pagehead .hdr-icon .png-ico {
+  width: 32px;
+  height: 32px;
+  filter: brightness(1.1) saturate(1.22) contrast(1.06);
+}
+
+body:is([data-page="me"], [data-page="onboard"], [data-page="data"], [data-page="about"]) {
+  --header-ink-y: 94%;
+}

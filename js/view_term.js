@@ -35,10 +35,50 @@
     return html;
   }
 
+  function bindTermCardMotion(view) {
+    if (document.body.classList.contains('wire')) { return; }
+    var hoverMotion = window.matchMedia('(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)');
+    JQ.$$('.term-grid', view).forEach(function (grid) {
+      var pressedCard = null;
+      grid.addEventListener('pointerdown', function (event) {
+        if (event.pointerType !== 'touch' || !event.isPrimary) { return; }
+        pressedCard = event.target.closest('.term-cell');
+        if (pressedCard) { pressedCard.classList.add('tc-pressed'); }
+      });
+      function releasePress(event) {
+        if (!pressedCard || event.pointerType !== 'touch' || !event.isPrimary) { return; }
+        pressedCard.classList.remove('tc-pressed');
+        pressedCard = null;
+      }
+      grid.addEventListener('pointerup', releasePress);
+      grid.addEventListener('pointercancel', releasePress);
+      var activeCard = null;
+      function resetCard() {
+        if (!activeCard) { return; }
+        activeCard.style.removeProperty('--term-turn');
+        activeCard.style.removeProperty('--term-shift');
+        activeCard = null;
+      }
+      grid.addEventListener('pointermove', function (event) {
+        if (event.pointerType !== 'mouse' || !hoverMotion.matches) { return; }
+        var card = event.target.closest('.term-cell');
+        if (card !== activeCard) {
+          resetCard();
+          activeCard = card;
+        }
+        if (!card) { return; }
+        var bounds = card.getBoundingClientRect();
+        var direction = Math.max(-1, Math.min(1, (event.clientX - bounds.left) / bounds.width * 2 - 1));
+        card.style.setProperty('--term-turn', (direction * 11).toFixed(2) + 'deg');
+        card.style.setProperty('--term-shift', (direction * 4).toFixed(2) + '%');
+      });
+      grid.addEventListener('pointerleave', resetCard);
+    });
+  }
+
   JQ.VIEWS.termList = function () {
     var view = JQ.$('#view');
     var cur = JQ.SOLAR.current();
-    var curId = cur.ok ? cur.term.id : null;
     var curTerm = cur.ok ? cur.term : null;
 
     /* 环盘中心 */
@@ -46,35 +86,30 @@
       ? JQ.marksSVG(curTerm, { current: true, cls: 'axis-mark' }) + '<div class="i">第' + CN[curTerm.seq - 1] + '气</div><div class="t">' + JQ.esc(curTerm.name) + '</div><div class="d">' + JQ.fmtMD(JQ.DATA.ONSETS[cur.year][curTerm.id] || '') + ' · ' + curTerm.season + '</div>'
       : '<div class="t small">数据整理中</div>';
 
-    /* 四季分区签牌：四季用同一墨绿，标题配英文 */
-    var UNI = '#335959';
-    var SEASON_EN = { 春: 'SPRING', 夏: 'SUMMER', 秋: 'AUTUMN', 冬: 'WINTER' };
+    /* 高保真展示手绘季名，线框模式展示中文标题。 */
     var grid = '';
-    ['春', '夏', '秋', '冬'].forEach(function (s) {
-      grid += '<div class="season-title" style="--sc:' + UNI + '"><span class="zi">' + s + '</span><span class="season-en">' + SEASON_EN[s] + '</span></div><div class="term-grid">';
+    [['春', 'spring'], ['夏', 'summer'], ['秋', 'autumn'], ['冬', 'winter']].forEach(function (season) {
+      var s = season[0];
+      grid += '<section class="term-season-panel" data-season="' + s + '" aria-label="' + s + '季">' +
+        '<h2 class="season-title"><img class="season-lettering" src="assets/seasonal/lettering/' + season[1] +
+        '.webp" alt="' + s + '" width="67" height="47"><span class="zi">' + s + '</span></h2><div class="term-grid">';
       JQ.DATA.TERMS.filter(function (t) { return t.season === s; }).forEach(function (t) {
-        grid += '<a class="term-cell' + (t.id === curId ? ' now' : '') + '" style="--tc:' + UNI + '" href="#/term/' + t.id + '">' +
-          (t.id === curId ? '<span class="tc-now">今日</span>' : '') +
-          (JQ.ICONS && JQ.ICONS.term ? JQ.ICONS.term(t.id, { className: 'cell-mark' }) : '') +
-          '<span class="ghost" aria-hidden="true">' + (t.seq < 10 ? '0' + t.seq : t.seq) + '</span>' +
-          '<div class="tc-name">' + JQ.esc(t.name) + '</div>' +
-          '<div class="tc-season">' + JQ.esc(t.pinyin) + '</div></a>';
+        grid += '<a class="term-cell" href="#/term/' + t.id + '">' +
+          '<img class="tc-art" src="assets/seasonal/art/' + t.id + '.webp?v=20261124.2" alt="" loading="lazy" decoding="async">' +
+          '<div class="tc-name">' + JQ.esc(t.name) + '</div></a>';
       });
-      grid += '</div>';
+      grid += '</div></section>';
     });
 
     view.innerHTML = JQ.HEADER('节气百科',
         '<button class="hdr-icon" id="term-cal" aria-label="回到当前节气">' +
-        '<img class="png-ico" src="assets/icons/calendar-off.png" alt="" aria-hidden="true"></button>' +
+        '<img class="png-ico" src="assets/icons/calendar-on.png" alt="" aria-hidden="true"></button>' +
         JQ.hdrTools('term-search', 'term-gear')) +
       JQ.SEARCH.html() +
-      '<div class="wrap">' +
-      (cur.ok
-        ? '<div class="notice-green">📍 当前节气：<b>' + JQ.esc(cur.term.name) + '</b>（' + JQ.fmtMD(cur.onset) + ' 交节）</div>'
-        : '<div class="notice-amber">📍 ' + JQ.esc(cur.reason || '当前年份交节数据不可用。') + '</div>') +
-
-      '<div class="card" data-reveal>' + grid + '</div>' +
+      '<div class="wrap term-atlas" data-reveal>' + grid +
       '</div>';
+
+    bindTermCardMotion(view);
 
     /* 顶栏：节气切换（回当前节气）+ 搜索 + 设置 */
     JQ.$('#term-cal').addEventListener('click', function () {
@@ -119,12 +154,16 @@
         (ex ? '<div class="small muted">' + JQ.esc(ex) + '</div>' : '') + '</div></div>';
     }).join('');
 
+    JQ.ROUTER.paintTerm(t);
     view.innerHTML =
       JQ.HEADER(t.name + ' · 节气详情',
-        '<button class="btn btn-sm ' + (isFav ? 'btn-warm' : 'btn-ghost') + '" id="fav-btn">' + (isFav ? '★ 已收藏' : '☆ 收藏') + '</button>',
+        '<button type="button" class="share-trigger" id="share-btn" aria-label="分享' + JQ.esc(t.name) + '节气卡片" title="分享">' +
+        '<img class="share-ico" src="assets/icons/share-on.svg?v=20261124.25" alt="" aria-hidden="true"></button>' +
+        '<button type="button" class="fav-star-btn' + (isFav ? ' is-fav' : '') + '" id="fav-btn" aria-label="' + (isFav ? '取消收藏' : '收藏') + '" aria-pressed="' + (isFav ? 'true' : 'false') + '" title="' + (isFav ? '取消收藏' : '收藏') + '">' +
+        '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8l2.83 5.74 6.34.92-4.59 4.47 1.08 6.32L12 17.27l-5.66 2.98 1.08-6.32-4.59-4.47 6.34-.92L12 2.8z"/></svg></button>',
         true) +
-      '<div class="wrap">' +
-      '<div style="--c1:' + (t.c || 'var(--green)') + '">' +
+      '<div class="wrap term-paper">' +
+      '<div class="term-paper-content" style="--c1:' + (t.c || 'var(--green)') + '">' +
 
       '<div class="home-hero" style="padding-top:16px;background-image:url(\'assets/ink/' + t.id + '.jpg?v=20261117.5\')">' +
       '<div class="hero-kicker">第' + CN[t.seq - 1] + '气 · ' + JQ.esc(t.season) + '季</div>' +
@@ -137,8 +176,7 @@
       (t.klass ? '<hr class="divider"><div class="klass-quote">' + JQ.esc(t.klass) + '</div>' : '') +
       '</div>' +
 
-      '<div class="card" data-reveal><h2>物候三候</h2>' + hou +
-      '<div class="small muted" style="margin-top:6px">整理自《月令七十二候集解》</div></div>' +
+      '<div class="card" data-reveal><h2>物候三候</h2>' + hou + '</div>' +
 
       (JQ.SEASONAL ? JQ.SEASONAL.card(t) : '') +
 
@@ -155,15 +193,14 @@
       '<div class="card" data-reveal><div class="zone-title warm">现代营养视角（与民俗分区）</div>' +
       '<div style="font-size:15px;line-height:1.9">' + JQ.esc(t.nutrition) + '</div>' +
       (t.ju ? '<hr class="divider"><div class="small" style="color:var(--ink2)"><b>起居参考：</b>' + JQ.esc(t.ju) + '</div>' : '') +
-      '<div class="small muted" style="margin-top:6px">以上为一般性提示，不构成医疗建议，不作疗效承诺。</div></div>' +
+      '</div>' +
 
       (JQ.TCM ? JQ.TCM.card(t) : '') +
 
-      '<div class="card" data-reveal><h2>历年交节时刻（北京时间）</h2>' + onsetRows +
-      '<div class="small muted" style="margin-top:6px">未列年份的数据尚未收录，不做外推。</div></div>' +
+      '<div class="card" data-reveal><h2>历年交节时刻（北京时间）</h2>' + onsetRows + '</div>' +
 
       '</div>' +
-      '<button class="btn btn-primary btn-block" id="go-menu">🥣 查看「' + JQ.esc(t.name) + '」食单</button>' +
+      '<button class="btn btn-primary btn-block" id="go-menu">查看「' + JQ.esc(t.name) + '」食单</button>' +
       '<div class="term-nav" data-reveal aria-label="相邻节气导航">' +
       '<a class="tn-item" href="#/term/' + prevT.id + '"><span class="tn-arrow" aria-hidden="true">←</span>' +
       '<span><small>上一气</small><b>' + JQ.esc(prevT.name) + '</b></span></a>' +
@@ -175,11 +212,18 @@
       '</div>';
 
     JQ.$('#fav-btn').addEventListener('click', function () {
-      var res = JQ.FAV.toggle('term', t.id, { title: t.name + ' · 节气知识', sub: t.food });
-      if (res === true) { JQ.toast('已收藏节气知识', 'ok'); }
-      if (res === false) { JQ.toast('已取消收藏'); }
+      JQ.FAV.toggle('term', t.id, { title: t.name + ' · 节气知识', sub: t.food });
       JQ.VIEWS.termDetail(tid);
     });
+
+    /* 右上角分享按键：弹出该节气专属卡片，链接可直达本节气详情页 */
+    var shareBtn = JQ.$('#share-btn');
+    if (shareBtn) {
+      shareBtn.addEventListener('click', function () {
+        if (JQ.SHARE && JQ.SHARE.open) { JQ.SHARE.open(t); }
+        else { JQ.toast('分享功能未加载', 'err'); }
+      });
+    }
 
     JQ.$('#go-menu').addEventListener('click', function () {
       JQ.SOLAR.browseTerm = t.id;

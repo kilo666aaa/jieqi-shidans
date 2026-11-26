@@ -18,7 +18,7 @@
       '<button class="btn btn-sm btn-ghost auth-back" id="auth-back">‹ 返回首页</button>' +
       '<div class="auth-brand" id="auth-brand">' +
       (mark || '') +
-      '<div class="brand-name">节气食单</div>' +
+      '<div class="brand-name">顺时食</div>' +
       '<div class="brand-sub">不时不食 · 顺时而餐</div>' +
       '<div class="brand-motto">—— 一年 · 二十四气 · 一桌时味 ——</div>' +
       '</div>' +
@@ -28,14 +28,13 @@
       '<button type="button" role="tab" data-go="register" class="' + (mode === 'register' ? 'on' : '') + '" aria-selected="' + (mode === 'register') + '">注册</button>' +
       '</div>' +
       (mode === 'login'
-        ? '<h2>欢迎回来</h2><div class="auth-lead">登录后偏好、收藏与打卡仍在这一台设备上等你</div>' +
+        ? '<h2>欢迎回来</h2>' +
           '<div class="auth-field"><label for="lg-phone">手机号</label>' +
           '<input id="lg-phone" inputmode="numeric" maxlength="11" placeholder="11 位手机号（仅本机校验格式）" autocomplete="username"></div>' +
           '<div class="auth-field"><label for="lg-pw">密码</label>' +
           '<input id="lg-pw" type="password" placeholder="注册时设置的密码" autocomplete="current-password"></div>' +
-          '<button class="btn btn-primary btn-block" id="lg-btn">登录（本机）</button>' +
-          '<div class="auth-alt">先随便逛逛？<a href="#/home">游客模式全功能可用</a></div>'
-        : '<h2>注册本机账号</h2><div class="auth-lead">30 秒完成，注册即登录</div>' +
+          '<button class="btn btn-primary btn-block" id="lg-btn">登录（本机）</button>'
+        : '<h2>注册本机账号</h2>' +
           '<div class="auth-field"><label for="rg-phone">手机号</label>' +
           '<input id="rg-phone" inputmode="numeric" maxlength="11" placeholder="11 位手机号"></div>' +
           '<div class="auth-field"><label for="rg-nick">昵称（可选）</label>' +
@@ -168,12 +167,6 @@
       return str;
     }
 
-    function tagOf(it) {
-      if (it.id === 'allergens') { return '<span class="qz-tag qz-tag-hard">硬限制</span>'; }
-      if (it.impact) { return '<span class="qz-tag qz-tag-live">影响推荐</span>'; }
-      return '<span class="qz-tag">画像</span>';
-    }
-
     /* 图标：组员瓷玉图标包（assets/icons/quiz/*.webp，19 款），
        prefs.js 的 icon 字段存文件名；缺文件时退回文字占位 */
     function qzIco(name, cls) {
@@ -192,7 +185,7 @@
       }
       return '<div class="qz-item">' +
         '<div class="qz-head">' + qzIco(it.icon, 'qz-icon') +
-        '<div class="qz-qt">' + JQ.esc(it.q) + tagOf(it) + '</div></div>' +
+        '<div class="qz-qt">' + JQ.esc(it.q) + '</div></div>' +
         '<div class="qz-opts">' + opts + '</div></div>';
     }
 
@@ -210,7 +203,6 @@
         '<span class="qz-done">已答 ' + answered() + ' / ' + JQ.PREFS.QUIZ_TOTAL + '</span></div>' +
         '<div class="qz-progress">' + bars + '</div>' +
         '<div class="qz-hero">' +
-        qzIco(G.icon, 'qz-hero-icon') +
         '<h1 class="qz-h1">' + G.title + '</h1>' +
         '<p class="qz-lead">' + G.lead + '</p>' +
         '</div>' +

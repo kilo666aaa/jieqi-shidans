@@ -1,0 +1,95 @@
+/* ============================================================
+   节气食单 · 节气详情页「分享」按键 + 专属节气卡片弹层
+   老师 11-18 意见要求删掉独立「分享」页面/路由，因此这里做成详情页内弹层，
+   不新增 hash 路由、不进主导航；视觉沿用旧分享页的卡片与「分享方式」版式。
+   2026-11-24
+   ============================================================ */
+
+/* ---------- 页头右上角：分享按键（与收藏星标并列） ----------
+   用户 14:50 反馈「分享键怎么会有蓝色背景底」：原 background:rgba(63,125,90,.10)
+   叠在白纸上是 (235,242,238) 淡青圆角块，被看成蓝底。这里改为全透明，
+   按下反馈也改用 opacity（不再出现任何色块），图标直接落在白色页头上。 */
+.share-trigger{
+  width:36px;height:36px;flex:0 0 36px;padding:0;border:none;cursor:pointer;
+  display:inline-flex;align-items:center;justify-content:center;
+  border-radius:10px;background:transparent;
+  transition:opacity .2s var(--e1),transform .18s var(--e1);
+  -webkit-tap-highlight-color:transparent;
+}
+.share-trigger .share-ico{width:24px;height:24px;object-fit:contain;display:block}
+.share-trigger:active{opacity:.55;transform:scale(.92)}
+
+/* ---------- 全屏分享弹层（不是页面，不占路由） ---------- */
+.jq-share{
+  position:fixed;inset:0;z-index:95;display:flex;justify-content:center;
+  background:rgba(29,27,28,.42);backdrop-filter:blur(3px);
+  animation:jq-share-in .22s var(--e2);
+}
+@keyframes jq-share-in{from{opacity:0}to{opacity:1}}
+.jq-share-panel{
+  position:relative;width:100%;max-width:430px;height:100%;
+  display:flex;flex-direction:column;background:var(--paper);
+  box-shadow:0 0 40px rgba(29,27,28,.16);
+  animation:jq-share-panel-in .28s var(--e2);
+}
+@keyframes jq-share-panel-in{from{transform:translateY(26px);opacity:.5}to{transform:none;opacity:1}}
+.jq-share-head{
+  flex:0 0 auto;display:flex;align-items:center;gap:4px;
+  min-height:var(--header-h);padding:8px 12px 8px 4px;
+  background:rgba(255,255,255,.94);border-bottom:1px solid rgba(29,27,28,.06);
+}
+.jq-share-head .jq-share-close{
+  min-width:44px;height:44px;display:flex;align-items:center;justify-content:center;
+  border:none;background:none;border-radius:10px;color:var(--ink);cursor:pointer;
+  font-size:24px;font-family:var(--serif);padding:0;
+}
+.jq-share-head .jq-share-close:active{background:var(--paper2)}
+.jq-share-head h1{margin:0;font-size:18.5px;font-family:var(--serif);letter-spacing:.08em;flex:1;min-width:0}
+.jq-share-body{
+  flex:1 1 auto;overflow-y:auto;-webkit-overflow-scrolling:touch;
+  padding:14px 16px calc(24px + var(--safe-b));
+}
+
+/* ---------- 节气专属卡片：3:4 水墨宣纸 ---------- */
+.jq-share-card{text-align:center;padding:20px 16px 16px}
+.jq-share-stage{
+  position:relative;width:min(64vw,240px);aspect-ratio:3/4;margin:0 auto;
+  border-radius:12px;overflow:hidden;background-color:var(--paper2);
+  border:1px solid var(--line);box-shadow:0 10px 26px rgba(29,27,28,.14);
+  background-size:cover;background-position:center 30%;background-repeat:no-repeat;
+}
+.jq-share-stage::before{
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background:
+    linear-gradient(135deg,rgba(255,255,255,.60) 0%,rgba(255,255,255,.26) 34%,rgba(255,255,255,0) 62%),
+    linear-gradient(0deg,rgba(255,255,255,.55) 0%,rgba(255,255,255,0) 26%);
+}
+.jq-share-pinyin{
+  position:absolute;left:0;right:0;top:16px;z-index:1;
+  font-family:var(--serif);font-size:12px;letter-spacing:.3em;color:var(--ink2);
+}
+.jq-share-name{
+  position:absolute;left:0;right:0;top:38px;z-index:1;
+  font-family:var(--serif);font-size:46px;line-height:1.15;font-weight:600;
+  letter-spacing:.12em;text-indent:.12em;color:var(--seal);
+}
+.jq-share-poem{
+  position:absolute;left:14px;right:14px;top:104px;z-index:1;
+  font-family:var(--serif);font-size:14px;line-height:1.7;font-weight:600;
+  letter-spacing:.1em;color:var(--ink);
+}
+.jq-share-foot{
+  position:absolute;left:0;right:0;bottom:14px;z-index:1;
+  font-size:12px;letter-spacing:.22em;color:var(--ink2);
+}
+.jq-share-hint{margin-top:14px;font-size:13.5px;line-height:1.8;color:var(--ink3)}
+.jq-share-url{
+  margin:8px 0 0;font-size:11px;line-height:1.6;color:var(--ink3);
+  word-break:normal;overflow-wrap:break-word;
+  user-select:all;-webkit-user-select:all;
+  background:var(--paper2);border:1px dashed var(--line);border-radius:8px;padding:7px 9px;
+}
+
+/* ---------- 分享方式 ---------- */
+.jq-share-ways{text-align:left}
+.jq-share-ways .btn{margin-top:14px}

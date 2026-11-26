@@ -30,7 +30,9 @@
       b.textContent = '⚠️ 当前浏览器禁止本机存储（或已满）：偏好、收藏、打卡与账号将无法保存，页面其余功能可正常浏览。';
     }
 
-    /* ?t= 入口协议：仅处理一次，处理完清掉查询串（避免分享链接带参数循环） */
+    /* ?t= 入口协议：仅处理一次，处理完清掉查询串（避免分享链接带参数循环）
+       ⚠️ 公网预览站点靠首访 ?sharecode= 换取访问 Cookie，必须原样保留：
+          否则地址栏被清成裸域名，好友二次转发 / 刷新会 403 打不开。 */
     var search = location.search;
     if (search) {
       var m = /[?&]t=([^&]*)/.exec(search);
@@ -42,9 +44,11 @@
           sessionStorage.setItem('jqsq.invalidT', '1');
         }
       }
-      var clean = location.origin !== 'null' && location.origin && !/^file:/.test(location.origin)
-        ? location.origin + location.pathname + (location.hash || '')
-        : location.href.split('?')[0].split('#')[0] + (location.hash || '');
+      var base = location.origin !== 'null' && location.origin && !/^file:/.test(location.origin)
+        ? location.origin + location.pathname
+        : location.href.split('?')[0].split('#')[0];
+      var sc = /[?&]sharecode=([^&]*)/.exec(search);
+      var clean = base + (sc ? '?sharecode=' + sc[1] : '') + (location.hash || '');
       history.replaceState(null, '', clean);
     }
 

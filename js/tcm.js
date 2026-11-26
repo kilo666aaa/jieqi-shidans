@@ -48,7 +48,6 @@
         '<div class="tcm-item"><div class="zone-title warm">传统食养</div><div class="tcm-v">' + JQ.esc(d.shi) + '</div></div>' +
         '<div class="tcm-item"><div class="zone-title warm">起居导引</div><div class="tcm-v">' + JQ.esc(d.dao) + '</div></div>' +
         '</div>' +
-        '<div class="small muted" style="margin-top:8px">' + JQ.esc(NOTE) + '</div>' +
         '</section>';
     }
   };

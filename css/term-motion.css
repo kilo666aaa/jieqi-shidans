@@ -1,0 +1,70 @@
+.term-cell .tc-art {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+body.wire .term-cell .tc-art {
+  display: none;
+}
+
+body:not(.wire) .term-cell::before {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  inset: 55% 0 0;
+  background: linear-gradient(transparent, rgb(250 247 235 / 46%));
+  pointer-events: none;
+}
+
+body:not(.wire) .term-cell::after {
+  content: none;
+}
+
+.term-cell .tc-name {
+  z-index: 2;
+}
+
+body:not(.wire) .term-cell:focus-visible {
+  outline: 2px solid var(--green2);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  body:not(.wire) .term-cell .tc-art {
+    transition: transform .34s var(--e2);
+  }
+
+  body:not(.wire) .term-cell:active,
+  body:not(.wire) .term-cell.tc-pressed {
+    transform: scale(.96);
+    transition: transform .12s ease-out;
+  }
+}
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  body:not(.wire) .term-cell:hover:not(:active) {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 12px rgb(35 62 49 / 17%);
+  }
+
+  body:not(.wire) .term-cell:hover .tc-art {
+    transform: perspective(240px) translateX(var(--term-shift, 0%))
+      rotateY(var(--term-turn, 0deg)) scale(1.14);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body:not(.wire) .term-cell,
+  body:not(.wire) .term-cell .tc-art {
+    transition: none;
+  }
+
+  body:not(.wire) .term-cell:active {
+    transform: none;
+  }
+}

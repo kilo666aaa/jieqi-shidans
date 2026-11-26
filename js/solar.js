@@ -82,12 +82,4 @@
       Math.floor((c.sinceTs + beijingOffset) / 86400000) + 1;
   };
 
-  /* 组装不含任何个人偏好的分享链接 */
-  SOLAR.shareLink = function (termId) {
-    var base = location.origin === 'null' || !location.origin || /^file:/.test(location.origin)
-      ? location.href.split('#')[0].split('?')[0]
-      : location.origin + location.pathname;
-    var t = termId ? JQ.DATA.termById(termId) : null;
-    return t ? base + '?t=' + t.pinyin : base;
-  };
 })();

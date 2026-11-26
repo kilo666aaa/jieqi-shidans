@@ -1,5 +1,6 @@
-/* 节气食单 · 视图：交付补全页（关于 / 免责 / 本机数据 / AI服务说明 / 分享卡 / 404）
-   这些页面此前作为设置页内区块存在，为线框图与高保真图一一对应拆为独立页面 */
+/* 节气食单 · 视图：交付补全页（关于 / 免责 / 本机数据 / 404）
+   这些页面此前作为设置页内区块存在，为线框图与高保真图一一对应拆为独立页面。
+   2026-11-23：按老师 11-18 意见，删除「分享」「AI 服务说明」页面，404 页大简化。 */
 (function () {
   'use strict';
   window.JQ = window.JQ || {};
@@ -8,14 +9,17 @@
   JQ.VIEWS.about = function () {
     var view = JQ.$('#view');
     var s = JQ.ACCOUNT ? JQ.ACCOUNT.session() : null;
+    /* 头图：品牌标志（与启动页同一张 assets/brand/shunshi-logo.png） */
     view.innerHTML =
       JQ.HEADER('关于', '', true) +
-      '<div class="wrap">' +
+      '<div class="wrap profile-paper">' +
 
-      '<div class="home-hero" style="padding:8px 0 2px">' +
-      '<div class="moongate" style="width:min(44vw,168px)"><svg viewBox="0 0 400 400" role="img" aria-label="节气食单标识">' + JQ.marksSVG(JQ.DATA.TERMS[0], { cls: 'about-mark' }) + '</svg></div>' +
+      '<div class="home-hero about-hero" style="padding:8px 0 2px">' +
+      '<div class="moongate" style="width:min(44vw,168px)"><img src="assets/brand/shunshi-logo.png?v=20261117.9" alt="顺时食标志：金麦穗与墨绿银杏叶同承一碗"></div>' +
+      '<div class="hero-vert">' +
       '<h2 class="hero-name" style="font-size:32px;margin:6px 0 2px">节气食单</h2>' +
       '<div class="hero-poem">不时不食 · 顺时而餐</div>' +
+      '</div>' +
       '</div>' +
 
       '<div class="card"><h2>这是一份什么产品</h2>' +
@@ -25,7 +29,6 @@
 
       '<div class="card"><h2>版本与技术</h2>' +
       '<div class="ing-row"><span>当前版本</span><span class="muted">第一版 · 访客模式 + 本机账号</span></div>' +
-      '<div class="ing-row"><span>技术形态</span><span class="muted">纯静态 H5 · Hash 路由</span></div>' +
       '<div class="ing-row"><span>AI 能力</span><span class="muted">DeepSeek（云端免密钥 / 个人密钥）</span></div>' +
       '<div class="ing-row"><span>数据与授权</span><span class="muted">本机存储 · 不上传个人数据</span></div>' +
       (s ? '<div class="ing-row"><span>当前登录</span><span class="muted">' + JQ.esc(s.nickname) + '（本机账号）</span></div>' : '') +
@@ -93,71 +96,13 @@
     });
   };
 
-  JQ.VIEWS.aiInfo = function () {
-    var view = JQ.$('#view');
-    var st = JQ.AI.status();
-    view.innerHTML =
-      JQ.HEADER('AI 服务说明', '', true) +
-      '<div class="wrap">' +
-      '<div class="card"><h2>当前接入方式</h2>' +
-      '<div class="notice-green" style="margin:0 0 12px">✅ ' + (st.mode === 'cloud' ? '云端免密钥接入：密钥保存在服务端，不出现在网页代码中' : st.mode === 'team' ? '团队共享接入：密钥安全地保存在团队代理服务端' : '个人密钥模式：密钥只保存在你的本机浏览器') + '</div>' +
-      '<div class="ing-row"><span>模型</span><span class="muted">' + JQ.esc(st.model || 'deepseek-chat') + '</span></div>' +
-      '<div class="ing-row"><span>状态</span><span class="muted">' + (st.ready ? '已接通' : '未配置') + '</span></div>' +
-      '</div>' +
-      '<div class="card"><h2>它能做什么</h2>' +
-      '<div style="font-size:15px;line-height:1.95">节气饮食问答、菜谱追问与替代建议、顺时起居参考。回答以<b>本产品的节气知识库</b>为上下文，减少空泛输出。</div></div>' +
-      '<div class="card"><h2>边界与隐私</h2>' +
-      '<div style="font-size:15px;line-height:1.95">个人密钥只存在本机，不写入网页代码、不随链接分享、不发送给除模型服务商以外的任何一方；对话记录只存在当前页面，刷新即消失；收藏的答案长期保存在本机。</div></div>' +
-      '<button class="btn btn-plain btn-block" id="ai-goto">去配置个人密钥（可选）</button>' +
-      '<div style="height:8px"></div>' +
-      '</div>';
-    JQ.$('#ai-goto').addEventListener('click', function () { JQ._SEC = 'sec-ai'; location.hash = '#/me/settings'; });
-  };
-
-  JQ.VIEWS.shareCard = function () {
-    var view = JQ.$('#view');
-    var cur = JQ.SOLAR.current();
-    var t = (cur.ok && cur.term) || JQ.DATA.TERMS[0];
-    var link = 'https://jieqi-shidan-36422.app.workbuddy.host/?t=' + t.id;
-    view.innerHTML =
-      JQ.HEADER('分享', '', true) +
-      '<div class="wrap" style="text-align:center">' +
-      '<div class="card" style="padding:22px 16px">' +
-      '<div class="share-stage" style="position:relative;width:min(64vw,240px);aspect-ratio:3/4;margin:0 auto;border-radius:16px;overflow:hidden;background:#EFE9DC url(\'assets/ink/' + t.id + '.jpg?v=20261117.5\') center 30%/cover no-repeat;border:1px solid var(--line);text-align:left;padding:24px 18px">' +
-      '<div class="serif" style="font-size:12.5px;letter-spacing:.3em;color:var(--ink2)">' + JQ.esc(t.pinyin) + ' · ' + JQ.esc(t.season) + '季</div>' +
-      '<div class="serif" style="font-size:44px;font-weight:600;color:var(--seal);line-height:1.15;margin-top:8px">' + JQ.esc(t.name) + '</div>' +
-      '<div class="small" style="font-weight:600;letter-spacing:.1em;margin-top:6px">' + JQ.esc(t.e || '') + '</div>' +
-      '<div class="small muted" style="position:absolute;left:0;right:0;bottom:0;padding:18px 0 10px;letter-spacing:.18em;text-align:center;background:linear-gradient(rgba(255,255,255,0),rgba(255,255,255,.82) 62%)">顺时食 · 不时不食</div>' +
-      '</div>' +
-      '<div class="small muted" style="margin-top:14px">好友打开链接即直达「' + JQ.esc(t.name) + '」食单，无需安装</div>' +
-      '</div>' +
-      '<div class="card" style="text-align:left"><h2>分享方式</h2>' +
-      '<div class="ing-row"><span>口令直达</span><span class="muted" style="font-size:13.5px">链接带 ?t=' + JQ.esc(t.id) + '</span></div>' +
-      '<div class="ing-row"><span>NFC 碰一碰</span><span class="muted">贴纸写入同链接，免安装</span></div>' +
-      '<button class="btn btn-primary btn-block" style="margin-top:14px" id="share-copy">复制分享链接</button>' +
-      '</div>' +
-      '<div style="height:8px"></div>' +
-      '</div>';
-    JQ.$('#share-copy').addEventListener('click', function () {
-      if (navigator.clipboard) { navigator.clipboard.writeText(link); JQ.toast('链接已复制', 'ok'); }
-      else { JQ.toast(link, '', 4000); }
-    });
-  };
-
-  JQ.VIEWS.notFound = function (path) {
+  JQ.VIEWS.notFound = function () {
     var view = JQ.$('#view');
     view.innerHTML =
-      JQ.HEADER('404', '', true) +
-      '<div class="wrap">' +
-      '<div class="card state-box" style="text-align:center;padding:34px 18px">' +
-      '<div class="serif" style="font-size:72px;line-height:1;letter-spacing:.1em">肆零肆</div>' +
-      '<div class="serif" style="font-size:15px;color:var(--ink2);letter-spacing:.28em;margin:14px 0 4px">查无此页</div>' +
-      '<div class="small muted" style="margin:10px 0 20px">' + (path ? '路径 <code>' + JQ.esc(path) + '</code> 不存在，或该节气还在路上。' : '你要找的页面不在这里。') + '</div>' +
-      '<a class="btn btn-primary" href="#/home">回首页 · 看今日食单</a>' +
-      '<div style="height:10px"></div>' +
-      '<a class="btn btn-ghost btn-block" href="#/term">去节气百科逛逛</a>' +
-      '</div>' +
-      '<div style="height:8px"></div>' +
+      JQ.HEADER('', '', true) +
+      '<div class="wrap" style="text-align:center;padding:72px 18px">' +
+      '<div class="serif" style="font-size:64px;line-height:1;letter-spacing:.04em">404</div>' +
+      '<a class="btn btn-primary" href="#/home" style="margin-top:36px">回首页</a>' +
       '</div>';
   };
 })();

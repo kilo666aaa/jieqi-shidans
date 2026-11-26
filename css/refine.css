@@ -18,11 +18,11 @@ kbd, output, .ghost { font-weight: 700; }
 .btn, .btn-sm, .btn-block, .chip, .badge, input[type="text"], input[type="password"], input[type="tel"],
 input[type="search"], select, textarea { border-radius: 13px; }
 .btn-primary, .btn-warm, .btn-danger { border-radius: 15px; }
-.tabbar { border-radius: 22px 22px 0 0; }
+.tabbar { border-radius: 22px; }
 .seal-stamp { border-radius: 12px; }
 .card img, .dish-card img, figure.food-photo img { border-radius: 12px; }
-.hero-deco.l { border-radius: 0 14px 14px 0; }
-.hero-deco.r { border-radius: 14px 0 0 14px; }
+.hero-deco.l { border-radius: 14px; }
+.hero-deco.r { border-radius: 14px; }
 .divider { border: 0; border-top: 1px solid var(--line); }
 
 /* ---------- ③a 实拍照片 ---------- */
@@ -45,10 +45,10 @@ figure.food-photo[data-kind="ingredient"] .food-photo-kind { color: var(--amber-
 figure.food-photo-missing figcaption { justify-content: center; }
 .food-photo-failed img { opacity: .25; }
 
-/* 详情页头图排布 */
-.dish-hero { display: flex; gap: 12px; align-items: stretch; }
-.dish-hero .food-photo { flex: 0 0 46%; }
-.dish-hero .dish-hero-side { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 8px; }
+/* 详情页头图：整幅铺满卡片，居中裁切且不拉伸 */
+.dish-hero .food-photo { width: 100%; aspect-ratio: 4 / 3; margin: 0; }
+.dish-hero .food-photo img { width: 100%; height: 100%; max-height: none; object-fit: cover; object-position: center; }
+.dish-hero .food-photo figcaption { display: none; }
 
 /* ---------- ③b 节气徽记 ---------- */
 .term-mark { display: block; width: 64px; height: 64px; }
@@ -83,7 +83,13 @@ figure.food-photo-missing figcaption { justify-content: center; }
 /* ---------- ③e 登录/注册场景（v4 · 与全站统一宣纸色调） ---------- */
 body[data-auth="true"] { background: var(--paper); }
 body[data-auth="true"] #tabbar { display: none; }
-.auth-scene { position: relative; min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 26px 18px calc(30px + var(--safe-b, 0px)); overflow: hidden; }
+/* 认证页已隐藏底部导航，#view 无需再为其预留 82px 空白，否则页面会多出一截无意义滚动 */
+body[data-auth="true"] #view { padding-bottom: 0; }
+/* 上留白 64px：返回按钮 absolute top:14px + 高 36px（底边 50px）；
+   内容比屏幕高时（注册页 390×844 实测 926px）flex 只能顶到 padding-top，
+   旧值 26px 必然压住按钮。64px 让徽记与按钮留 14px 视觉间距。
+   内容不溢出时仍是垂直居中，只整体下移 (64-30)/2≈17px。 */
+.auth-scene { position: relative; min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: calc(64px + var(--safe-t, 0px)) 18px calc(30px + var(--safe-b, 0px)); overflow: hidden; }
 /* 品牌区后一圈淡玉晕，呼应首页 hero */
 .auth-scene::before { content: ""; position: absolute; left: 50%; top: 4%; transform: translateX(-50%);
   width: min(94vw, 430px); height: 430px; border-radius: 50%; pointer-events: none;
@@ -93,8 +99,7 @@ body[data-auth="true"] #tabbar { display: none; }
 .auth-brand .brand-sub { font-size: 13.5px; letter-spacing: .2em; opacity: .72; font-weight: 600; }
 .auth-brand .brand-motto { margin-top: 6px; font-size: 12px; letter-spacing: .3em; opacity: .52; }
 .auth-card { position: relative; width: min(92vw, 380px); background: var(--card); border: 1px solid var(--line); border-radius: 20px; box-shadow: 0 10px 28px rgba(43, 34, 25, .08); padding: 20px 18px; }
-.auth-card h2 { margin: 0 0 4px; font-size: 21px; font-weight: 800; color: var(--ink); text-align: center; letter-spacing: .08em; }
-.auth-card .auth-lead { text-align: center; font-size: 13.5px; color: var(--ink2); margin-bottom: 14px; font-weight: 600; }
+.auth-card h2 { margin: 0 0 14px; font-size: 21px; font-weight: 800; color: var(--ink); text-align: center; letter-spacing: .08em; }
 .auth-tabs { display: flex; gap: 8px; margin-bottom: 14px; }
 .auth-tabs button { flex: 1; min-height: 44px; border: 1px solid var(--line); border-radius: 13px; background: var(--paper2); color: var(--ink2); font: inherit; font-weight: 700; cursor: pointer; }
 .auth-tabs button.on { background: var(--green); border-color: var(--green); color: var(--card); }
@@ -103,12 +108,9 @@ body[data-auth="true"] #tabbar { display: none; }
 .auth-field input { width: 100%; box-sizing: border-box; min-height: 46px; border: 1px solid var(--line); border-radius: 13px; padding: 10px 12px; font: inherit; font-weight: 600; background: #fff; color: var(--ink); }
 .auth-field input:focus { outline: 2px solid var(--green); outline-offset: 1px; }
 .auth-card .btn-block { margin-top: 4px; }
-.auth-alt { margin-top: 12px; text-align: center; font-size: 13.5px; font-weight: 600; }
-.auth-alt a { color: var(--green); font-weight: 700; }
 .auth-back { position: absolute; top: calc(14px + var(--safe-t, 0px)); left: 14px; z-index: 2; }
 
 /* 偏好问卷：组员瓷玉图标包（页面主图标 72×72 · 题目图标 50×50） */
-.qz-hero-icon img { display: block; width: 72px; height: 72px; object-fit: contain; }
 .qz-icon img { display: block; width: 50px; height: 50px; object-fit: contain; }
 
 /* ---------- 图解/天文仪卡片向古中式靠拢 ---------- */

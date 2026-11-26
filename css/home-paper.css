@@ -1,0 +1,379 @@
+/* 今日食单与节气百科共用暖米色页底，节气画保留在内容里。 */
+
+/* 独立面板与媒体使用完整圆角。全屏遮罩仍覆盖视口边缘。 */
+.pagehead, .ask-inputbar, .jq-share-head {
+  border-radius: 16px;
+}
+
+.jq-share-panel {
+  border-radius: 20px;
+  overflow: hidden;
+}
+
+.seasonal-video, .seasonal-copy, .seasonal-wellness, .home-poem-copy {
+  border-radius: 14px;
+}
+
+body:not(.wire):is([data-page="home"], [data-page="term"]) {
+  --reading-page-paper: #f1ece1;
+  background: var(--reading-page-paper);
+}
+
+body:not(.wire):is([data-page="home"], [data-page="term"])::after {
+  content: none;
+}
+
+body:not(.wire) #view[data-illustrated-term] {
+  --term-paper: #f8f6ed;
+  --term-corner: 21%;
+}
+
+body:not(.wire) #view[data-illustrated-term="xiaoxue"] {
+  --term-paper: #f4f4f1;
+  --term-corner: 56%;
+}
+
+body:not(.wire) .home-paper > .home-hero {
+  margin-bottom: 17px;
+}
+
+body:not(.wire) .home-paper > .home-hero::before {
+  background:
+    linear-gradient(120deg, rgb(250 248 242 / 84%), rgb(250 248 242 / 39%) 43%, transparent 70%),
+    linear-gradient(0deg, rgb(250 248 242 / 82%), transparent 32%);
+}
+
+body:not(.wire) :is(.home-paper > .card, .term-paper-content > :is(.card, .seasonal-card), .term-paper > .term-nav) {
+  --card-paper: color-mix(in srgb, var(--term-paper) 60%, white);
+  background:
+    linear-gradient(112deg, var(--card-paper) 39%,
+      color-mix(in srgb, var(--card-paper) 94%, transparent) 66%,
+      color-mix(in srgb, var(--card-paper) 69%, transparent)),
+    var(--term-art) right var(--term-corner) / 64% auto no-repeat var(--card-paper);
+  border-color: rgb(52 71 59 / 16%);
+  box-shadow: 0 4px 14px rgb(45 55 43 / 5%);
+}
+
+body:not(.wire) .term-paper-content > :is(.card, .seasonal-card) {
+  background:
+    linear-gradient(90deg, var(--card-paper) 31%,
+      color-mix(in srgb, var(--card-paper) 88%, transparent) 58%,
+      color-mix(in srgb, var(--card-paper) 30%, transparent)),
+    var(--term-art) right var(--term-corner) / 76% auto no-repeat var(--card-paper);
+}
+
+body:not(.wire) .term-paper-content > .card:nth-of-type(2n) {
+  background-position: center, right 68%;
+}
+
+body:not(.wire) .term-paper-content > .seasonal-card {
+  background-position: center, right top;
+}
+
+body:not(.wire) .term-paper #go-menu {
+  min-height: 48px;
+  color: #26463b;
+  font-weight: 700;
+  border-color: #9baa94;
+  background:
+    linear-gradient(102deg, #edf1e7 32%, rgb(237 241 231 / 92%) 57%, rgb(237 241 231 / 32%)),
+    var(--term-art) right var(--term-corner) / 66% auto no-repeat #edf1e7;
+  box-shadow: 0 3px 10px rgb(40 65 49 / 10%);
+}
+
+@media (hover: hover) {
+  body:not(.wire) .term-paper #go-menu:hover { border-color: #5c7867; }
+}
+
+body:not(.wire) .term-paper #go-menu:active {
+  box-shadow: inset 0 1px 4px rgb(40 65 49 / 18%);
+}
+
+body:not(.wire) .term-paper #go-menu:focus-visible {
+  outline: 2px solid #466254;
+  outline-offset: 2px;
+}
+
+body:not(.wire) .term-paper .seasonal-controls button {
+  min-inline-size: 70px;
+  font: 700 15px/1 var(--serif);
+  letter-spacing: .05em;
+  color: #284d41;
+  border-color: #b5bca7;
+  background: linear-gradient(112deg, #faf7ed 32%, rgb(250 247 237 / 54%)),
+    var(--term-art) right 42% / cover no-repeat #faf7ed;
+}
+
+body:not(.wire) .term-paper .seasonal-controls button[data-seasonal-toggle] {
+  border-color: #95aa9a;
+  background: linear-gradient(112deg, #e3ece2 32%, rgb(227 236 226 / 48%)),
+    var(--term-art) right 64% / cover no-repeat #e3ece2;
+}
+
+body:not(.wire) .term-paper .seasonal-controls button[aria-pressed="true"] {
+  border-color: #708d7b;
+  box-shadow: inset 0 0 0 1px rgb(40 77 65 / 14%);
+}
+
+body:not(.wire) .term-paper .seasonal-copy,
+body:not(.wire) .term-paper .seasonal-wellness {
+  background:
+    linear-gradient(100deg, var(--term-paper) 28%,
+      color-mix(in srgb, var(--term-paper) 88%, transparent) 58%,
+      color-mix(in srgb, var(--term-paper) 40%, transparent)),
+    var(--term-art) right 36% / 74% auto no-repeat var(--term-paper);
+}
+
+body:not(.wire) .term-paper .seasonal-wellness {
+  --term-paper: color-mix(in srgb, #e2e9dc 65%, #f8f6ed);
+  background-position: center, right 73%;
+}
+
+body:not(.wire) .term-paper .tcm-item {
+  background:
+    linear-gradient(32deg, var(--term-paper) 28%,
+      color-mix(in srgb, var(--term-paper) 86%, transparent) 54%,
+      color-mix(in srgb, var(--term-paper) 40%, transparent)),
+    var(--term-art) var(--tcm-crop, right 24%) / cover no-repeat var(--term-paper);
+}
+
+body:not(.wire) .term-paper .tcm-item:nth-child(2) { --tcm-crop: right 43%; }
+body:not(.wire) .term-paper .tcm-item:nth-child(3) { --tcm-crop: left 63%; }
+body:not(.wire) .term-paper .tcm-item:nth-child(4) { --tcm-crop: left 82%; }
+
+/* 菜谱共用一套卡面，即使切换菜品也保持一致。 */
+body:not(.wire) .recipe-page {
+  --recipe-ink: url("../assets/ink/home-paper-bamboo.webp");
+}
+
+body:not(.wire) .recipe-page > .card {
+  background: linear-gradient(105deg, #fbf8ef 24%, rgb(251 248 239 / 58%)),
+    var(--recipe-ink) right 61% / 78% auto no-repeat #fbf8ef;
+}
+
+body:not(.wire) .recipe-page > .card:has(.dish-hero) {
+  background-position: center, right 20%;
+  background-size: auto, cover;
+}
+
+body:not(.wire) .recipe-page .meta-grid .mg {
+  background: linear-gradient(120deg, #edf0e4 18%, rgb(237 240 228 / 62%)),
+    var(--recipe-ink) right 77% / cover no-repeat #edf0e4;
+}
+
+body:not(.wire) .me-page :is(.me-footprints, .me-list, .recent-recipe, .recent-empty) {
+  background: linear-gradient(105deg, #faf7ed 30%, rgb(250 247 237 / 50%)),
+    url("../assets/ink/home-paper-bamboo.webp") right 74% / 78% auto no-repeat #faf7ed;
+}
+
+body:not(.wire) .me-page .me-footprints {
+  background-position: center, right 96%;
+}
+
+body:not(.wire) .me-page .me-list {
+  background-position: center, right 30%;
+}
+
+body:not(.wire) .me-page .recent-recipe {
+  margin-top: 8px;
+  padding: 10px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+}
+
+/* 「我的」子页沿用主页面的竹影山水，按卡片内容调整浓淡。 */
+body:not(.wire) .profile-paper > :is(.card, .me-list, .about-hero) {
+  --profile-paper: #faf7ed;
+  background:
+    linear-gradient(105deg, var(--profile-paper) 28%,
+      color-mix(in srgb, var(--profile-paper) 87%, transparent) 55%,
+      color-mix(in srgb, var(--profile-paper) 43%, transparent)),
+    url("../assets/ink/home-paper-bamboo.webp") right 78% / cover no-repeat var(--profile-paper);
+}
+
+body:not(.wire) .profile-paper > :is(.card, .me-list):nth-child(even) {
+  background-position: center, right 32%;
+}
+
+body:not(.wire) .profile-paper > .card:has(.field) {
+  --profile-paper: #fbf9f2;
+}
+
+body:not(.wire) .profile-paper > .card.state-box {
+  --profile-paper: #f2f1e7;
+  background-position: center, right 88%;
+}
+
+/* 四季分区留白用同季远景衬底，单张方卡保留自己的主题画。 */
+body:not(.wire) .term-season-panel {
+  --season-paper: #f2f1e4;
+  --season-art: url("../assets/seasonal/art/chunfen.webp");
+  padding: 8px;
+  border: 1px solid color-mix(in srgb, var(--line) 75%, transparent);
+  border-radius: 16px;
+  background: linear-gradient(111deg, var(--season-paper) 9%,
+      color-mix(in srgb, var(--season-paper) 85%, transparent) 45%,
+      color-mix(in srgb, var(--season-paper) 66%, transparent)),
+    var(--season-art) right 34% / cover no-repeat var(--season-paper);
+}
+
+body:not(.wire) .term-season-panel + .term-season-panel { margin-top: 12px; }
+body:not(.wire) .term-season-panel .season-title { margin: 0 0 8px; }
+body:not(.wire) .term-season-panel[data-season="夏"] {
+  --season-paper: #edf1e5;
+  --season-art: url("../assets/seasonal/art/xiazhi.webp");
+}
+body:not(.wire) .term-season-panel[data-season="秋"] {
+  --season-paper: #f4ecdf;
+  --season-art: url("../assets/seasonal/art/qiufen.webp");
+}
+body:not(.wire) .term-season-panel[data-season="冬"] {
+  --season-paper: #eeefea;
+  --season-art: url("../assets/seasonal/art/daxue.webp");
+}
+
+.season-lettering { display: none; }
+
+body:not(.wire) .season-lettering {
+  display: block;
+  width: 67px;
+  height: 47px;
+  flex: none;
+  object-fit: contain;
+  object-position: left center;
+}
+
+body:not(.wire) .season-title .zi { display: none; }
+
+body:not(.wire) .season-title::after {
+  background: linear-gradient(90deg, rgb(88 103 82 / 36%), transparent 78%);
+}
+
+body:not(.wire) .home-paper #rotate-btn {
+  flex-shrink: 0;
+  color: #344c40;
+  border-color: #a0a296;
+  background: linear-gradient(105deg, var(--term-paper) 12%,
+      color-mix(in srgb, var(--term-paper) 69%, transparent) 72%),
+    var(--term-art) right 39% / 100% auto no-repeat var(--term-paper);
+}
+
+body:not(.wire) .home-paper #rotate-btn:hover {
+  border-color: #6d7c65;
+}
+
+body:not(.wire) .home-paper #rotate-btn:focus-visible {
+  outline: 2px solid #466254;
+  outline-offset: 2px;
+}
+
+body:not(.wire) :is(.home-paper, .term-paper) .poem {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background: var(--term-paper);
+}
+
+body:not(.wire) :is(.home-paper, .term-paper) .poem::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: auto 0 0 auto;
+  width: min(48%, 164px);
+  height: 100%;
+  max-height: 100px;
+  pointer-events: none;
+  background: var(--term-art) right var(--term-corner) / 245px auto no-repeat;
+  mask-image: linear-gradient(135deg, transparent 36%, #000 98%);
+  opacity: .65;
+}
+
+/* 首页阅读卡：文化、食养、菜谱各用一种构图，配色随季节走。 */
+.home-picks-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+
+body:not(.wire) .home-paper {
+  --card-accent: #365c50;
+  --card-wash: #dbe7df;
+}
+
+body:not(.wire) .home-paper[data-season="春"] { --card-accent: #476140; --card-wash: #e2ead7; }
+body:not(.wire) .home-paper[data-season="夏"] { --card-accent: #306056; --card-wash: #d6e8e0; }
+body:not(.wire) .home-paper[data-season="秋"] { --card-accent: #775331; --card-wash: #eee1cc; }
+body:not(.wire) .home-paper[data-season="冬"] { --card-accent: #3f565d; --card-wash: #dde6e7; }
+
+body:not(.wire) .home-paper > :is(.home-culture, .home-guidance, .home-picks) {
+  --card-paper: color-mix(in srgb, var(--card-wash) 30%, #fdfbf5);
+  border-color: color-mix(in srgb, var(--card-accent) 24%, transparent);
+}
+
+body:not(.wire) .home-paper :is(.home-culture, .home-guidance, .home-picks) h2 {
+  color: var(--card-accent);
+  border-inline-start: 3px solid var(--card-accent);
+  padding-inline-start: 10px;
+}
+
+body:not(.wire) .home-paper .home-culture {
+  background:
+    linear-gradient(145deg, #fffdf8 20%, var(--card-paper) 73%, rgb(255 253 248 / 64%)),
+    var(--term-art) right 66% / 90% auto no-repeat var(--card-wash);
+}
+
+body:not(.wire) .home-paper .home-culture .poem {
+  padding: 0;
+  text-align: start;
+  color: #243b37;
+  border-color: color-mix(in srgb, var(--card-accent) 27%, transparent);
+  background: var(--card-wash);
+}
+
+body:not(.wire) .home-paper .home-culture .poem::before {
+  width: 52%;
+  max-height: none;
+  background: var(--term-art) right 61% / max(160%, 185px) auto no-repeat;
+  mask-image: linear-gradient(90deg, transparent, #000 57%);
+  opacity: .94;
+}
+
+body:not(.wire) .home-paper .home-poem-copy {
+  width: 68%;
+  padding: 12px 10px 12px 14px;
+  background: linear-gradient(90deg, var(--card-wash) 77%, transparent);
+}
+
+body:not(.wire) .home-paper .home-poem-copy .muted { color: var(--card-accent); }
+
+body:not(.wire) .home-paper .home-guidance {
+  background:
+    linear-gradient(110deg, var(--card-paper) 30%, rgb(250 251 247 / 91%) 57%, rgb(250 251 247 / 36%)),
+    var(--term-art) right 32% / 78% auto no-repeat var(--card-wash);
+}
+
+body:not(.wire) .home-paper .home-guidance-copy {
+  padding: 8px 11px;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--card-wash) 82%, transparent);
+}
+
+body:not(.wire) .home-paper .home-picks {
+  background:
+    linear-gradient(175deg, rgb(255 253 248 / 75%), var(--card-wash) 52%),
+    var(--term-art) center 34% / 100% auto no-repeat var(--card-wash);
+}
+
+body:not(.wire) .home-paper .dish-card {
+  background:
+    linear-gradient(105deg, #fffcf5 37%, rgb(255 252 245 / 56%)),
+    var(--term-art) right bottom / 100% auto no-repeat #fffcf5;
+}
+
+@media (max-width: 360px) {
+  body:not(.wire) .home-picks-heading h2 { display: block; white-space: nowrap; }
+  body:not(.wire) .home-picks-heading h2 .small { display: block; }
+  body:not(.wire) .home-paper .home-poem-copy { width: 75%; }
+}

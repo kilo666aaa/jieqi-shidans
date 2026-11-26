@@ -45,11 +45,8 @@
   JQ.VIEWS.me = function () {
     var view = JQ.$('#view');
     var s = JQ.ACCOUNT.session();
-    var prefs = JQ.PREFS.get();
     var favs = JQ.FAV.list();
     var checkins = JQ.FAV.checkins();
-    var favCount = { recipe: 0, answer: 0, term: 0 };
-    favs.forEach(function (f) { favCount[f.type] = (favCount[f.type] || 0) + 1; });
 
     var tastedTerms = new Set();
     checkins.forEach(function (record) {
@@ -78,19 +75,6 @@
         '<span>' + JQ.esc(term ? term.name : '时令食单') + ' · ' + JQ.esc(recipe.servings) + '</span>' +
         '<span class="recent-recipe-action">继续看做法 <span aria-hidden="true">↗</span></span></span></a>';
     }).join('');
-
-    var prefSummary;
-    if (!prefs.provided) { prefSummary = '未提供（可跳过；未填写不等于无过敏）'; }
-    else {
-      var seg = [];
-      seg.push(prefs.allergens.length ? '过敏：' + JQ.PREFS.allergenLabels().join('、') : (prefs.allergenNone ? '暂无已知过敏' : '过敏：未具体填写'));
-      if (prefs.spicy != null) { seg.push('辣度：' + JQ.PREFS.SPICY_OPTIONS[prefs.spicy]); }
-      if (prefs.scene) {
-        var sc = JQ.PREFS.SCENE_OPTIONS.filter(function (o) { return o.id === prefs.scene; })[0];
-        if (sc) { seg.push('场景：' + sc.label); }
-      }
-      prefSummary = seg.join(' · ');
-    }
 
     view.innerHTML =
       JQ.HEADER('我的', '') +
@@ -122,12 +106,12 @@
       (recentHtml || '<div class="recent-empty"><p>先收藏一道时令菜，下次在这里接着看。</p><a class="btn btn-sm btn-ghost" href="#/home">去选一道菜 <span aria-hidden="true">↗</span></a></div>') + '</section>' +
 
       '<div class="me-list" aria-label="个人功能">' +
-      '<a class="me-item" href="#/me/pref"><span class="mi-emoji" aria-hidden="true">' + JQ.ICONS.ui('leaf') + '</span><span class="mi-copy">我的偏好<span class="mi-sub">' + JQ.esc(prefSummary) + '</span></span><span class="mi-arrow" aria-hidden="true">›</span></a>' +
-      '<a class="me-item" href="#/me/fav"><span class="mi-emoji" aria-hidden="true">' + JQ.ICONS.ui('fav') + '</span><span class="mi-copy">我的收藏<span class="mi-sub">菜品 ' + favCount.recipe + ' · AI 答案 ' + favCount.answer + ' · 节气知识 ' + favCount.term + '</span></span><span class="mi-arrow" aria-hidden="true">›</span></a>' +
-      '<a class="me-item" href="#/me/checkin"><span class="mi-emoji" aria-hidden="true">' + JQ.ICONS.ui('checkin') + '</span><span class="mi-copy">打卡记录<span class="mi-sub">共 ' + checkins.length + ' 条</span></span><span class="mi-arrow" aria-hidden="true">›</span></a>' +
-      '<a class="me-item" href="#/me/settings"><span class="mi-emoji" aria-hidden="true">' + JQ.ICONS.ui('settings') + '</span><span class="mi-copy">设置<span class="mi-sub">AI 服务 · 本机数据 · 免责声明 · 关于</span></span><span class="mi-arrow" aria-hidden="true">›</span></a>' +
+      '<a class="me-item" href="#/me/pref"><span class="mi-emoji" aria-hidden="true">' + JQ.ICONS.ui('leaf') + '</span><span class="mi-copy">我的偏好</span><span class="mi-arrow" aria-hidden="true">›</span></a>' +
+      '<a class="me-item" href="#/me/fav"><span class="mi-emoji" aria-hidden="true">' + JQ.ICONS.ui('fav') + '</span><span class="mi-copy">我的收藏</span><span class="mi-arrow" aria-hidden="true">›</span></a>' +
+      '<a class="me-item" href="#/me/checkin"><span class="mi-emoji" aria-hidden="true">' + JQ.ICONS.ui('checkin') + '</span><span class="mi-copy">打卡记录</span><span class="mi-arrow" aria-hidden="true">›</span></a>' +
+      '<a class="me-item" href="#/me/settings"><span class="mi-emoji" aria-hidden="true">' + JQ.ICONS.ui('settings') + '</span><span class="mi-copy">设置</span><span class="mi-arrow" aria-hidden="true">›</span></a>' +
+      '<a class="me-item" href="#/about"><span class="mi-emoji" aria-hidden="true">' + JQ.ICONS.ui('info') + '</span><span class="mi-copy">关于</span><span class="mi-arrow" aria-hidden="true">›</span></a>' +
       '</div>' +
-      '<details class="me-storage"><summary>记录保存在当前浏览器</summary><p>偏好、收藏、打卡与账号保存在本机。清理浏览器数据后可能丢失，跨设备使用时需分别保存。</p></details>' +
       '</div>';
 
     JQ.PHOTOS.mount(view);
@@ -162,16 +146,14 @@
 
     view.innerHTML =
       JQ.HEADER('我的偏好', '', true) +
-      '<div class="wrap">' +
-      '<div class="notice-amber">🛡️ <b>过敏与明确禁食是硬限制</b>：推荐、换菜、AI 回答、收藏加回都不会放宽。口味与耗时是软偏好，只影响排序。</div>' +
+      '<div class="wrap pref-page profile-paper">' +
       '<div class="card"><h2>过敏原（多选）</h2>' +
       '<div class="opt-grid" style="margin-bottom:10px">' + JQ.PREFS.ALLERGEN_OPTIONS.map(allergenChip).join('') + '</div>' +
       '<div class="opt-grid">' +
       '<button class="opt' + (prefs.allergenNone ? ' warn-on' : '') + '" data-alg="__none">暂无已知过敏</button>' +
       '<button class="opt' + (prefs.allergenUnsure ? ' warn-on' : '') + '" data-alg="__unsure">不确定</button>' +
       '<button class="opt' + (prefs.allergenOther ? ' warn-on' : '') + '" data-alg="__other">其他</button>' +
-      '</div>' +
-      '<div class="hint">「暂无已知过敏」与具体过敏项互斥；未填写不等于无过敏。</div></div>' +
+      '</div></div>' +
 
       '<div class="card"><h2>口味偏好</h2>' +
       '<div class="field"><label>辣度</label>' + cycleBtn('spicy', JQ.PREFS.SPICY_OPTIONS, prefs.spicy) + '</div>' +
@@ -304,15 +286,12 @@
 
     view.innerHTML =
       JQ.HEADER('我的收藏', '', true) +
-      '<div class="wrap">' +
+      '<div class="wrap profile-paper">' +
       '<div class="fav-tabs">' + ['recipe', 'answer', 'term'].map(function (k) {
         return '<button class="chip' + (tab === k ? ' on' : '') + '" data-tab="' + k + '">' + names[k] + '（' + JQ.FAV.byType(k).length + '）</button>';
       }).join('') + '</div>' +
       (list.length
-        ? '<div class="me-list">' + items + '</div>' +
-        (tab === 'recipe'
-          ? '<div class="notice-blue">➕ 打开收藏的菜品 →「加回今日食单」：将按最新过敏偏好复检，冲突会被拒绝并说明原因；替换哪道由你选择。</div>'
-          : '')
+        ? '<div class="me-list">' + items + '</div>'
         : '<div class="card state-box"><div class="big">' + JQ.ICONS.ui(tab === 'recipe' ? 'bowl' : tab === 'answer' ? 'ask' : 'term') + '</div>' +
         '<div>还没有收藏' + names[tab] + '</div>' +
         '<a class="btn btn-ghost" href="#/home">去今日食单看看</a></div>') +
@@ -359,10 +338,9 @@
 
     view.innerHTML =
       JQ.HEADER('打卡记录', '', true) +
-      '<div class="wrap">' +
+      '<div class="wrap profile-paper">' +
       (list.length
-        ? '<div class="card">' + rows + '</div>' +
-        '<div class="notice-blue">打卡按<b>北京时间</b>记录；同一天同一对象只记一次；仅浏览不会自动打卡；只有当天记录可撤销。</div>'
+        ? '<div class="card">' + rows + '</div>'
         : '<div class="card state-box"><div class="big">' + JQ.ICONS.ui('checkin') + '</div><div>还没有打卡记录</div>' +
         '<div class="small muted" style="margin:6px 0 4px">打开一道菜 → 点「打卡」主动记录</div>' +
         '<a class="btn btn-ghost" href="#/home">去今日食单</a></div>') +
@@ -391,13 +369,13 @@
 
     view.innerHTML =
       JQ.HEADER('设置', '', true) +
-      '<div class="wrap">' +
+      '<div class="wrap profile-paper">' +
 
       '<div class="card" id="sec-ai"><h3>' + JQ.ICONS.ui('ask') + ' AI 服务（DeepSeek）</h3>' +
       (JQ.AI.cloud() && !cfg.apiKey
-        ? '<div class="notice-green" style="margin-bottom:10px">✅ 当前为<b>云端免密钥接入</b>：AI 已接通，你无需填写任何密钥（密钥保存在服务端，不会出现在网页代码中）。填写个人密钥可改用你自己的额度。</div>'
+        ? ''
         : JQ.AI.TEAM_PROXY_URL && !cfg.apiKey
-          ? '<div class="notice-green" style="margin-bottom:10px">✅ 当前为<b>团队共享接入</b>：AI 已接通，无需填写密钥（密钥安全地保存在团队代理服务端）。个人密钥填写后将优先生效。</div>'
+          ? '<div class="notice-green" style="margin-bottom:10px"><span class="notice-ico" aria-hidden="true">✅</span> 当前为<b>团队共享接入</b>：AI 已接通，无需填写密钥（密钥安全地保存在团队代理服务端）。个人密钥填写后将优先生效。</div>'
           : '<div class="small muted" style="margin-bottom:10px">API Key 只保存在你当前浏览器（本机），不会写入网页代码、不会随链接分享、不会发送给除 DeepSeek 以外的任何一方。</div>') +
       '<div class="field"><label for="ai-key">API Key（可选，个人模式）</label>' +
       '<input class="input" id="ai-key" type="password" placeholder="sk-…（DeepSeek 开放平台获取）" value="' + JQ.esc(cfg.apiKey) + '" autocomplete="off">' +
@@ -417,7 +395,7 @@
 
       '<div class="card" id="sec-data"><h3>' + JQ.ICONS.ui('data') + ' 本机数据</h3>' +
       '<div class="small" style="color:var(--ink-2);line-height:1.8">偏好、收藏、打卡、账号与 AI 配置均保存在<b>当前浏览器</b>：清理浏览器数据（或使用无痕窗口）后可能丢失；不支持跨设备同步。聊天记录只存在当前页面，刷新后消失；已收藏的 AI 答案会长期保存在本机。</div>' +
-      '<button class="btn btn-danger btn-block" style="margin-top:12px" id="clear-data">🗑️ 清除本机全部数据</button></div>' +
+      '<button class="btn btn-danger btn-block" style="margin-top:12px" id="clear-data">清除本机全部数据</button></div>' +
 
       '<div class="card" id="sec-disclaim"><h3>' + JQ.ICONS.ui('shield') + ' 免责与说明</h3>' +
       '<div class="small" style="color:var(--ink-2);line-height:1.8">' +

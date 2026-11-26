@@ -5,8 +5,8 @@
   'use strict';
   window.JQ = window.JQ || {};
 
-  var ICO_SEARCH = '<img class="png-ico" src="assets/icons/search-off.png" alt="" aria-hidden="true">';
-  var ICO_GEAR = '<img class="png-ico" src="assets/icons/settings-off.png" alt="" aria-hidden="true">';
+  var ICO_SEARCH = '<img class="png-ico" src="assets/icons/search-on.png" alt="" aria-hidden="true">';
+  var ICO_GEAR = '<img class="png-ico" src="assets/icons/settings-on.png" alt="" aria-hidden="true">';
   var ICO_CLOSE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>';
   var SEASON_CN = { '春': 'Spring', '夏': 'Summer', '秋': 'Autumn', '冬': 'Winter' };
 

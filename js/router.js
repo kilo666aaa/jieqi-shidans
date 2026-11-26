@@ -9,6 +9,31 @@
 
   /* 各路由滚动位置记忆（#/term 列表等） */
   var scrollMem = {};
+  var onsetTimer;
+
+  R.paintTerm = function (term) {
+    var view = JQ.$('#view');
+    var art = term.id === 'xiaoxue'
+      ? 'assets/ink/xiaoxue.jpg?v=20261117.5'
+      : 'assets/seasonal/art/' + term.id + '.webp?v=20261124.2';
+    view.dataset.illustratedTerm = term.id;
+    view.style.setProperty('--term-art', 'url("' + new URL(art, document.baseURI).href + '")');
+  };
+
+  function refreshTermAtOnset() {
+    clearTimeout(onsetTimer);
+    var view = JQ.$('#view');
+    if (document.hidden || document.body.dataset.page !== 'home' || JQ.SOLAR.browseTerm || !view) { return; }
+    var current = JQ.SOLAR.current();
+    if (!current.ok) { return; }
+    if (view.dataset.illustratedTerm !== current.term.id) {
+      R.dispatch();
+    } else if (current.next) {
+      onsetTimer = setTimeout(refreshTermAtOnset, Math.max(50, current.next.ts - Date.now() + 50));
+    }
+  }
+
+  document.addEventListener('visibilitychange', refreshTermAtOnset);
 
   R.go = function (hash) {
     if (location.hash === hash) {
@@ -42,7 +67,11 @@
 
   R.dispatch = function () {
     var prev = JQ.$('#view');
-    if (prev) { scrollMem[R._currentPath || ''] = window.scrollY; }
+    if (prev) {
+      scrollMem[R._currentPath || ''] = window.scrollY;
+      delete prev.dataset.illustratedTerm;
+      prev.style.removeProperty('--term-art');
+    }
 
     /* 场景组件随路由销毁（粒子/图解各持全局监听或补间） */
     if (JQ.LOGIN_SCENE && JQ.LOGIN_SCENE.dispose) { JQ.LOGIN_SCENE.dispose(); }
@@ -54,6 +83,7 @@
     var path = hash.replace(/^#\/?/, '');
     var seg = path.split('?')[0].split('/').filter(Boolean);
     R._currentPath = seg.join('/');
+    document.body.setAttribute('data-page', seg[0] || 'home');
     document.body.setAttribute('data-auth', String(seg[0] === 'login' || seg[0] === 'register'));
 
     var tab = 'home';
@@ -74,8 +104,6 @@
     else if (seg[0] === 'about') { tab = 'me'; JQ.VIEWS.about(); }
     else if (seg[0] === 'disclaimer') { tab = 'me'; JQ.VIEWS.disclaimer(); }
     else if (seg[0] === 'data') { tab = 'me'; JQ.VIEWS.data(); }
-    else if (seg[0] === 'ai') { tab = 'me'; JQ.VIEWS.aiInfo(); }
-    else if (seg[0] === 'share') { tab = 'me'; JQ.VIEWS.shareCard(); }
     else { tab = ''; JQ.VIEWS.notFound(seg.join('/')); }
 
     setTab(tab);
@@ -91,6 +119,7 @@
       vEl.classList.add('vin');
     }
     R.observeReveals();
+    refreshTermAtOnset();
 
     /* 返回按钮：优先历史返回（保留列表滚动位置），无历史则回上级 */
     var back = JQ.$('#hdr-back');

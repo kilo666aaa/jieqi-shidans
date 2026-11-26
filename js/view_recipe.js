@@ -57,15 +57,7 @@
 
     var heroPhoto = (JQ.PHOTOS && JQ.PHOTOS.items[r.id]) ? JQ.PHOTOS.html(r, { detail: true }) : '';
     var heroCard = heroPhoto
-      ? '<div class="dish-hero">' + heroPhoto +
-        '<div class="dish-hero-side">' +
-        '<div style="display:flex;align-items:center;gap:8px"><img class="png-ico" style="width:30px;height:30px;object-fit:contain" src="assets/icons/bowl-on.png" alt="" aria-hidden="true">' +
-        '<h2 class="serif" style="font-size:21px;margin:2px 0">' + JQ.esc(r.name) + '</h2></div>' +
-        '<div class="muted small">' +
-        (term ? '<a href="#/term/' + term.id + '">' + JQ.esc(term.name) + '</a>' : '') +
-        '</div>' +
-        '<div class="allergen-tags">' + allergenHtml + '</div>' +
-        '</div></div>'
+      ? '<div class="dish-hero">' + heroPhoto + '</div>'
       : '<div style="text-align:center">' +
         '<div style="font-size:54px;margin:6px 0" aria-hidden="true">' + JQ.esc(r.emoji) + '</div>' +
         '<h2 class="serif" style="font-size:21px">' + JQ.esc(r.name) + '</h2>' +
@@ -77,9 +69,10 @@
 
     view.innerHTML =
       JQ.HEADER(r.name,
-        '<button class="btn btn-sm ' + (isFav ? 'btn-warm' : 'btn-ghost') + '" id="fav-btn">' + (isFav ? '★ 已收藏' : '☆ 收藏') + '</button>',
+        '<button type="button" class="fav-star-btn' + (isFav ? ' is-fav' : '') + '" id="fav-btn" aria-label="' + (isFav ? '取消收藏' : '收藏') + '" aria-pressed="' + (isFav ? 'true' : 'false') + '" title="' + (isFav ? '取消收藏' : '收藏') + '">' +
+        '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8l2.83 5.74 6.34.92-4.59 4.47 1.08 6.32L12 17.27l-5.66 2.98 1.08-6.32-4.59-4.47 6.34-.92L12 2.8z"/></svg></button>',
         true) +
-      '<div class="wrap">' +
+      '<div class="wrap recipe-page">' +
       '<div class="card">' + heroCard + '</div>' +
       blockedWarn + sceneTip +
       '<div class="meta-grid">' +
@@ -87,26 +80,27 @@
       '<div class="mg"><b>' + JQ.esc(r.servings) + '</b><span>份数</span></div>' +
       '<div class="mg"><b>' + (r.equip.length ? JQ.esc(r.equip.join('/')) : '无需设备') + '</b><span>所需设备</span></div>' +
       '</div>' +
-      '<div class="card"><h2>食材与分量</h2>' + ingHtml + '</div>' +
-      '<div class="card"><h2>做法步骤</h2>' + stepsHtml +
+      /* 2026-11-25 按 PPT 线框图（页面 07·菜谱详情）对齐：
+         「食材与分量」与「做法步骤」同属一张白卡，中间仅以细分隔线分节，
+         不再拆成两张独立卡片。文案与顺序完全不变。 */
+      '<div class="card"><h2>食材与分量</h2>' + ingHtml +
+      '<hr class="divider"><h2 style="margin-top:14px">做法步骤</h2>' + stepsHtml +
       (r.equip.length ? '<div class="small muted">需要：' + JQ.esc(r.equip.join('、')) + '</div>' : '') +
       '</div>' +
       '<div class="card"><h2>为什么推荐</h2><div style="font-size:15px;line-height:1.8">' + JQ.esc(r.reason) + '</div>' +
       '<hr class="divider"><div class="small" style="color:var(--ink-2)"><b>文化出处：</b>' + JQ.esc(r.source) + '</div></div>' +
       '<div style="display:flex;gap:10px;margin:4px 0 8px">' +
-      '<button class="btn btn-primary" style="flex:1" id="ask-btn">💬 问 AI 追问</button>' +
+      '<button class="btn btn-primary" style="flex:1" id="ask-btn">问 AI 追问</button>' +
       '<button class="btn ' + (checkedToday ? 'btn-ghost' : 'btn-plain') + '" style="flex:1" id="checkin-btn">' +
-      (checkedToday ? '✓ 今日已打卡' : '📷 打卡') + '</button>' +
+      (checkedToday ? '今日已打卡' : '打卡') + '</button>' +
       '</div>' +
-      '<button class="btn btn-ghost btn-block" id="addback-btn">➕ 加回今日食单</button>' +
+      '<button class="btn btn-ghost btn-block" id="addback-btn">加回今日食单</button>' +
       '<div style="height:12px"></div>' +
       '</div>';
 
     /* 收藏（失败如实提示在 fav.js 内） */
     JQ.$('#fav-btn').addEventListener('click', function () {
-      var res = JQ.FAV.toggle('recipe', r.id, { title: r.name, sub: (term ? term.name + ' · ' : '') + r.servings });
-      if (res === true) { JQ.toast('已收藏到「我的收藏」', 'ok'); }
-      if (res === false) { JQ.toast('已取消收藏（打卡记录不受影响）'); }
+      JQ.FAV.toggle('recipe', r.id, { title: r.name, sub: (term ? term.name + ' · ' : '') + r.servings });
       JQ.VIEWS.recipe(rid);
     });
 
@@ -125,8 +119,7 @@
       JQ.confirm('打卡「' + JQ.esc(r.name) + '」？', '按北京时间 ' + JQ.esc(JQ.bjDateStr()) + ' 记录，同一天同一道菜不会重复记录。', '打卡', function () {
         var res = JQ.FAV.checkin('recipe:' + r.id, r.name);
         if (res.ok) {
-          JQ.toast('打卡成功', 'ok');
-          /* 盖章动画（朱砂印） */
+          /* 盖章动画（朱砂印）：成功反馈由印章 + 按钮变「今日已打卡」承担，不再弹绿色 toast */
           var stamp = document.createElement('div');
           stamp.className = 'seal-stamp';
           stamp.setAttribute('aria-hidden', 'true');
