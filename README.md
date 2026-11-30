@@ -73,16 +73,14 @@ js/router.js                Hash 路由 + 滚动记忆
 js/app.js                   入口（?t= 协议、首访引导邀请）
 ```
 
-## 团队 AI 接入（让所有人打开即已接通）
+## 团队 AI 接入
 
-个人模式下 API Key 只存在各自浏览器（安全但每人要配一次）。若想让**全组打开网站就已是接通状态**，用团队代理（密钥放在免费云服务的环境变量里，绝不进公开代码）：
+公开网站通过 Cloudflare Worker 调用 DeepSeek。密钥只保存在 Worker 的 Secret 中。Worker 固定模型并限制请求大小、输出长度与请求频率。Cloudflare 的限流按位置计数，不等于全站硬预算上限。
 
-1. 注册 [Cloudflare](https://dash.cloudflare.com)（免费）→ **Workers & Pages → Create Worker**，名字如 `jieqi-ai`
-2. 点 **Edit code**，粘贴 `deploy/cloudflare-worker.js` 全部内容 → **Save and Deploy**
-3. **Settings → Variables and Secrets**：
-   - 新增 **Secret**：名称 `DEEPSEEK_API_KEY`，值填你的 `sk-` 密钥
-   - 新增 **Text**：名称 `SITE_ORIGIN`，值填站点地址（如 `https://你的用户名.github.io`）
-4. 复制 Worker 地址（形如 `https://jieqi-ai.xxx.workers.dev`），填到 `js/ai.js` 顶部的 `AI.TEAM_PROXY_URL = ''` 引号里
-5. 提交推送 → 全组打开网站即显示「已接通（团队服务）」，无需任何配置
+1. 在仓库根目录运行 `npx wrangler@4 login`，在浏览器里授权自己的 Cloudflare 账号。
+2. 运行 `npx wrangler@4 deploy --config deploy/wrangler.toml`，记下输出的 Worker HTTPS 地址。
+3. 在 Cloudflare 控制台打开这个 Worker 的 Settings → Variables and Secrets，新增类型为 Secret 的 `DEEPSEEK_API_KEY`。值直接填到控制台。
+4. 在 `js/ai.js` 的 `AI.TEAM_PROXY_URL` 填入 Worker HTTPS 地址，并更新 `index.html` 中 ai.js 的缓存版本号。按项目既有流程发布 GitHub Pages。
+5. 打开线上页面，在无痕窗口进入「AI 问答」，发送一条短问题，确认能收到完整回答。
 
-优先级：个人密钥 > 团队代理。若部分同学网络打不开 `workers.dev`，可改用 Vercel Edge / Deno Deploy 部署同一份逻辑，或退回个人密钥模式（当前模式不受影响）。
+填写团队地址后，个人密钥仍优先。没有个人密钥的访客使用 Cloudflare。团队地址留空时，沿用原 WorkBuddy 配置。

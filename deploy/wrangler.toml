@@ -1,0 +1,16 @@
+name = "shunshishi-ai"
+main = "cloudflare-worker.js"
+compatibility_date = "2026-11-30"
+
+[vars]
+SITE_ORIGIN = "https://kilo666aaa.github.io"
+
+[[ratelimits]]
+name = "VISITOR_LIMIT"
+namespace_id = "11081"
+simple = { limit = 6, period = 60 }
+
+[[ratelimits]]
+name = "SERVICE_LIMIT"
+namespace_id = "11082"
+simple = { limit = 30, period = 60 }

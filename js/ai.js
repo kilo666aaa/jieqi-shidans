@@ -23,7 +23,7 @@
      密钥只存在代理服务端的环境变量里，不会出现在前端代码中（符合需求定稿的安全规则）。
      例：AI.TEAM_PROXY_URL = 'https://jieqi-ai.你的子域.workers.dev';
      个人密钥（设置页填写）优先于团队代理。 */
-  AI.TEAM_PROXY_URL = '';
+  AI.TEAM_PROXY_URL = 'https://shunshishi-ai.2011267628.workers.dev';
 
   /* ★ 云服务免密钥接入（默认通道）：密钥保存在 WorkBuddy 云服务端，前端只带 publishableKey。
      开通云服务后由控制台返回的 publicConfig 填写；填好即全体访问者打开即已接通，
@@ -39,7 +39,7 @@
 
   /* 云客户端（懒初始化，SDK 未加载时返回 null） */
   AI.cloud = function () {
-    if (!AI.CLOUD || !AI.CLOUD.endpoint) { return null; }
+    if (AI.TEAM_PROXY_URL || !AI.CLOUD || !AI.CLOUD.endpoint) { return null; }
     var W = window.WorkBuddyCloud;
     if (!W || !W.createWorkBuddyCloud) { return null; }
     if (!cloudClient) {
@@ -373,7 +373,7 @@
     return ctrl;
   };
 
-  /* 连接测试（设置页用）：优先测个人密钥，其次测云端免密钥，最后测团队代理 */
+  /* 连接测试（设置页用）：优先测个人密钥，填了团队代理时使用代理，否则检查云端 */
   AI.test = function () {
     var cfg = AI.cfg();
     if (cfg.apiKey) {
