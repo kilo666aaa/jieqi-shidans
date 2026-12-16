@@ -51,8 +51,9 @@
 
   /* 推荐菜品卡：实拍图（无则 emoji 兜底），点击跳菜谱详情 */
   function dishStripHtml(m) {
+    var prefs = JQ.PREFS.get();
     var list = (m.dishes || []).map(function (id) { return JQ.DATA.recipeById(id); })
-      .filter(function (r) { return !!r; });
+      .filter(function (r) { return r && !JQ.PREFS.recipeBlocked(r, prefs); });
     if (!list.length) { return ''; }
     var cards = list.map(function (r) {
       var ph = (JQ.PHOTOS && JQ.PHOTOS.items[r.id]) ? JQ.PHOTOS.items[r.id] : null;
