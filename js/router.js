@@ -108,6 +108,11 @@
 
     setTab(tab);
     window.scrollTo(0, scrollMem[R._currentPath] || 0);
+    if (path === 'me?footprints') {
+      var footprints = JQ.$('.me-footprints');
+      footprints.focus({ preventScroll: true });
+      footprints.scrollIntoView({ block: 'start' });
+    }
 
     /* 季节主题 + 路由入场动画 */
     var disp0 = JQ.SOLAR.displayTerm();

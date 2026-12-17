@@ -46,15 +46,7 @@
     var view = JQ.$('#view');
     var s = JQ.ACCOUNT.session();
     var favs = JQ.FAV.list();
-    var checkins = JQ.FAV.checkins();
-
-    var tastedTerms = new Set();
-    checkins.forEach(function (record) {
-      if (typeof record.oid !== 'string') { return; }
-      var recipeId = record.oid.indexOf('recipe:') === 0 ? record.oid.slice(7) : record.oid;
-      var recipe = JQ.DATA.recipeById(recipeId);
-      if (recipe && JQ.DATA.termById(recipe.t)) { tastedTerms.add(recipe.t); }
-    });
+    var tastedTerms = JQ.FAV.tastedTerms(JQ.FAV.checkins());
     var footprints = JQ.DATA.TERMS.map(function (term) {
       var tasted = tastedTerms.has(term.id);
       var label = term.name + (tasted ? '：已打卡' : '：尚未打卡');
@@ -94,7 +86,7 @@
         : '<a class="btn btn-sm btn-primary" href="#/login">登录</a><a class="btn btn-sm btn-ghost" href="#/register">注册</a>') +
       '</div></div>' +
 
-      '<section class="me-footprints" aria-labelledby="footprints-title">' +
+      '<section class="me-footprints" aria-labelledby="footprints-title" tabindex="-1">' +
       '<div class="me-section-head"><div><p class="me-eyebrow">一餐一记 · 四时有迹</p><h2 id="footprints-title">我的节气足迹</h2></div>' +
       '<span class="footprint-count"><b>' + tastedTerms.size + '</b><span>/ 24</span></span></div>' +
       '<ol class="footprint-grid" aria-label="二十四节气打卡状态">' + footprints + '</ol>' +

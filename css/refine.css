@@ -19,7 +19,6 @@ kbd, output, .ghost { font-weight: 700; }
 input[type="search"], select, textarea { border-radius: 13px; }
 .btn-primary, .btn-warm, .btn-danger { border-radius: 15px; }
 .tabbar { border-radius: 22px; }
-.seal-stamp { border-radius: 12px; }
 .card img, .dish-card img, figure.food-photo img { border-radius: 12px; }
 .hero-deco.l { border-radius: 14px; }
 .hero-deco.r { border-radius: 14px; }

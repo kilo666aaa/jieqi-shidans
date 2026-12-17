@@ -6,7 +6,7 @@
   window.JQ = window.JQ || {};
   JQ.VIEWS = JQ.VIEWS || {};
 
-  JQ.VIEWS.recipe = function (rid) {
+  JQ.VIEWS.recipe = function (rid, savedCheckin) {
     var view = JQ.$('#view');
     var r = JQ.DATA.recipeById(rid);
     if (!r) {
@@ -46,6 +46,14 @@
 
     var isFav = JQ.FAV.isFav('recipe', r.id);
     var checkedToday = JQ.FAV.isCheckedToday('recipe:' + r.id);
+    var checkinLabel = savedCheckin && savedCheckin.firstForTerm && term
+      ? term.name + '已点亮' : '这顿时令饭已记下';
+    var checkinReceipt = checkedToday
+      ? '<div class="checkin-receipt">' +
+        '<span class="seal-stamp' + (savedCheckin ? ' is-fresh' : '') + '" aria-hidden="true">已尝</span>' +
+        '<strong id="checkin-receipt-label" tabindex="-1">' + JQ.esc(checkinLabel) + '</strong>' +
+        '<a href="#/me?footprints" class="checkin-receipt-link">查看足迹</a></div>'
+      : '';
 
     var ingHtml = r.ing.map(function (i) {
       return '<div class="ing-row"><span>' + JQ.esc(i[0]) + '</span><span class="muted">' + JQ.esc(i[1]) + '</span></div>';
@@ -94,6 +102,7 @@
       '<button class="btn ' + (checkedToday ? 'btn-ghost' : 'btn-plain') + '" style="flex:1" id="checkin-btn">' +
       (checkedToday ? '今日已打卡' : '打卡') + '</button>' +
       '</div>' +
+      checkinReceipt +
       '<button class="btn btn-ghost btn-block" id="addback-btn">加回今日食单</button>' +
       '<div style="height:12px"></div>' +
       '</div>';
@@ -119,13 +128,12 @@
       JQ.confirm('打卡「' + JQ.esc(r.name) + '」？', '按北京时间 ' + JQ.esc(JQ.bjDateStr()) + ' 记录，同一天同一道菜不会重复记录。', '打卡', function () {
         var res = JQ.FAV.checkin('recipe:' + r.id, r.name);
         if (res.ok) {
-          /* 盖章动画（朱砂印）：成功反馈由印章 + 按钮变「今日已打卡」承担，不再弹绿色 toast */
-          var stamp = document.createElement('div');
-          stamp.className = 'seal-stamp';
-          stamp.setAttribute('aria-hidden', 'true');
-          stamp.textContent = '已尝';
-          document.body.appendChild(stamp);
-          setTimeout(function () { stamp.remove(); }, 1200);
+          JQ.VIEWS.recipe(rid, res);
+          requestAnimationFrame(function () {
+            var label = JQ.$('#checkin-receipt-label');
+            if (label) { label.focus(); }
+          });
+          return;
         }
         else if (res.dup) { JQ.toast('今天已打过卡，不新增记录'); }
         else { JQ.toast('打卡保存失败：本机存储不可用或已满', 'err'); }

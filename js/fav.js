@@ -48,6 +48,17 @@
   /* ---------- 打卡 ---------- */
   F.checkins = function () { return JQ.STORE.get(JQ.STORE.KEYS.CHECKINS, []); };
 
+  F.tastedTerms = function (records) {
+    var terms = new Set();
+    records.forEach(function (record) {
+      if (!record || typeof record.oid !== 'string') { return; }
+      var recipeId = record.oid.indexOf('recipe:') === 0 ? record.oid.slice(7) : record.oid;
+      var recipe = JQ.DATA.recipeById(recipeId);
+      if (recipe && JQ.DATA.termById(recipe.t)) { terms.add(recipe.t); }
+    });
+    return terms;
+  };
+
   F.isCheckedToday = function (oid) {
     var today = JQ.bjDateStr();
     return F.checkins().some(function (c) { return c.oid === oid && c.date === today; });
@@ -60,11 +71,16 @@
     if (list.some(function (c) { return c.oid === oid && c.date === today; })) {
       return { ok: false, dup: true };
     }
+    var firstForTerm = false;
+    if (oid.indexOf('recipe:') === 0) {
+      var recipe = JQ.DATA.recipeById(oid.slice(7));
+      firstForTerm = !!(recipe && JQ.DATA.termById(recipe.t) && !F.tastedTerms(list).has(recipe.t));
+    }
     list.unshift({ oid: oid, title: title, date: today, at: Date.now() });
     if (!JQ.STORE.set(JQ.STORE.KEYS.CHECKINS, list)) {
       return { ok: false, dup: false, saveFail: true };
     }
-    return { ok: true };
+    return { ok: true, firstForTerm: firstForTerm };
   };
 
   /* 撤销指定打卡（仅支持当日撤销入口） */
