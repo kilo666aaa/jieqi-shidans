@@ -44,7 +44,7 @@ function setup(allergens, reply, term = null) {
     vm.runInContext(fs.readFileSync(path.join(__dirname, '..', 'js', file), 'utf8'), sandbox, { filename: file });
   }
   JQ.DATA.ALLERGEN_NAMES = { sesame: '芝麻' };
-  JQ.DATA.recipesByTerm = () => ['dz2', 'dz3'].map((id) => JQ.DATA.recipeById(id));
+  JQ.DATA.recipesByTerm = (termId) => JQ.DATA.RECIPES.filter((recipe) => recipe.t === termId);
   JQ.PICKS = {};
   JQ.VIEWS.ask();
   get('#ask-input').value = '今天可以选什么？';
@@ -52,6 +52,8 @@ function setup(allergens, reply, term = null) {
   finish();
   return {
     html: () => get('#chat-box').innerHTML,
+    pool: (termId) => JQ.PREFS.rankTermRecipes(termId).kept.map((r) => r.id),
+    picks: (termId) => JQ.PREFS.picksFor(termId).list.map((r) => r.id),
     setAllergens(values) {
       prefs = { ...prefs, allergens: values };
       JQ.VIEWS.ask();
@@ -90,3 +92,23 @@ test('seasonal fallback continues to show only unblocked cards', () => {
   assert.doesNotMatch(chat.html(), sesameCard);
   assert.match(chat.html(), otherCard);
 });
+
+for (const [allergen, termId, blockedId, name] of [
+  ['dairy', 'dongzhi', 'dz2', '黑芝麻汤圆'],
+  ['soy', 'daxue', 'dx5', '腌笃鲜（冬笋版）']
+]) {
+  test(`winter menu excludes ${blockedId} for a ${allergen} preference`, () => {
+    const chat = setup([allergen], { text: '请查看时令食单。' });
+    assert.ok(!chat.pool(termId).includes(blockedId));
+    assert.ok(!chat.picks(termId).includes(blockedId));
+    assert.ok(chat.pool(termId).length > 0);
+    chat.setAllergens([]);
+    assert.ok(chat.pool(termId).includes(blockedId));
+  });
+
+  test(`Hezhi excludes ${blockedId} even when a reply names it`, () => {
+    const chat = setup([allergen], { text: name + '、赤豆糯米饭。' });
+    assert.ok(!chat.html().includes('href="#/recipe/' + blockedId + '"'));
+    assert.match(chat.html(), otherCard);
+  });
+}
